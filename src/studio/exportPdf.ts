@@ -57,14 +57,19 @@ function placementFor(rot: number, W: number, H: number) {
 /** Retire les caractères que la police ne sait pas encoder (évite un échec d'export). */
 function safeText(font: PDFFont, text: string): string {
   const supported = new Set(font.getCharacterSet())
+  // Sauts de ligne : conservés (wrapText découpe dessus) — sinon chacun devenait « ? »
+  const normalized = text.replace(/\r\n?|[\u2028\u2029\u000B\u000C\u0085]/g, '\n').replace(/\t/g, '    ')
   let out = ''
-  for (const ch of text) {
+  for (const ch of normalized) {
     const cp = ch.codePointAt(0)!
-    if (supported.has(cp)) out += ch
+    if (ch === '\n' || supported.has(cp)) out += ch
+    else if (/[\u2000-\u200A\u202F\u205F\u3000]/.test(ch)) out += ' '
+    else if (/[\u200B-\u200D\u2060\uFEFF\u00AD]/.test(ch)) continue
+    else if (ch === '\u2212' || ch === '\u2010' || ch === '\u2011') out += '-'
     else if (ch === '’' || ch === '‘') out += supported.has(39) ? "'" : ''
     else if (ch === '“' || ch === '”') out += '"'
     else if (ch === '–' || ch === '—') out += '-'
-    else if (ch === ' ' || ch === ' ') out += ' '
+    else if (ch === '\u00A0' || ch === '\u202F') out += ' '
     else out += supported.has(63) ? '?' : ''
   }
   return out
