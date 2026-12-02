@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Aucune connexion réseau possible : le FEC reste sur le poste -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#6d5dfc">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<title>Visualiseur FEC</title>
+<style>
+:root{--primary:#6d5dfc;--primary-strong:#5848e8;--ink:#1d1b2e;--muted:#6b6880;--bg:#f4f3fb;--panel:#fff;--border:#e6e3f3;--tint:#6d5dfc14;--zebra:#faf9fe;--danger:#d63a4a;--warn:#b7791f;--ok:#1f9d6b;
+--shadow:0 18px 50px #1d1b2e12,0 1px 3px #1d1b2e0d;--radius:18px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--primary:#9b8cff;--primary-strong:#b3a8ff;--ink:#ecebf5;--muted:#a19eb8;--bg:#15141f;--panel:#1f1d2c;--border:#2f2c42;--tint:#9b8cff1c;--zebra:#24223355;--danger:#ff7b88;--warn:#f0b44c;--ok:#4cd6a0;--shadow:0 22px 64px #00000059;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14.5px/1.5 'Lato',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border)}
+.app-ico{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--tint);color:var(--primary);flex:none}
+.app-name{font:700 17px/1.2 'Poppins',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.02em}
+.private{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.home-link{display:inline-flex;align-items:center;gap:6px;flex:none;height:32px;padding:0 12px 0 9px;border-radius:999px;font:600 13px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--primary);background:color-mix(in oklab,var(--primary) 10%,transparent);text-decoration:none;white-space:nowrap}
+.home-link:hover{background:color-mix(in oklab,var(--primary) 18%,transparent)}
+@media (max-width:620px){.private{display:none}.home-link span{display:none}.home-link{padding:0 9px}}
+
+.wrap{max-width:1400px;margin:0 auto;padding:20px 16px 56px}
+h1,h2,h3{font-family:'Poppins',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(22px,4vw,28px);font-weight:700}
+h2{font-size:16px;font-weight:650;margin-bottom:12px}
+.lead{color:var(--muted);margin:6px 0 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.hidden{display:none!important}
+button{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;background:var(--primary);color:#fff}
+button:hover:not(:disabled){background:var(--primary-strong)}
+button.sec{background:transparent;color:var(--primary);border:1.5px solid color-mix(in oklab,var(--primary) 55%,transparent);padding:6.5px 14.5px}
+button.sec:hover:not(:disabled){background:var(--tint)}
+button.ghost{background:transparent;color:var(--muted);padding:5px 9px;border-radius:9px;font-size:13px}
+button.ghost:hover:not(:disabled){background:var(--tint);color:var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+label{display:block;font-weight:600;font-size:12px;margin-bottom:3px;color:var(--muted)}
+input[type=text],input[type=search],input[type=date],input[type=number],select{font:inherit;font-size:13.5px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;min-width:0}
+input:focus,select:focus{outline:3px solid color-mix(in oklab,var(--primary) 40%,transparent);outline-offset:0;border-color:var(--primary)}
+.chk{display:flex;align-items:center;gap:6px;font-weight:400;font-size:13px;color:var(--ink);margin:0;white-space:nowrap}
+.chk input{accent-color:var(--primary);width:15px;height:15px;margin:0}
+
+.drop{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:44px 16px;margin-top:20px;border:1.5px dashed color-mix(in oklab,var(--primary) 40%,var(--border));border-radius:var(--radius);background:var(--panel);color:var(--muted)}
+.drop.over{background:var(--tint)}
+.drop b{color:var(--ink);font-size:16px}
+.drop .ico{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--tint);color:var(--primary);margin-bottom:4px}
+
+.filebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:16px}
+.filebar .name{font-weight:700;word-break:break-all}
+.filebar .meta{color:var(--muted);font-size:13px}
+.filebar .sp{flex:1}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:16px 0;background:var(--panel);border:1px solid var(--border);padding:4px;border-radius:999px;width:fit-content;max-width:100%}
+.tab{background:transparent;color:var(--ink);padding:7px 15px;font-size:13.5px}
+.tab:hover:not(:disabled){background:var(--tint)}
+.tab.on,.tab.on:hover:not(:disabled){background:var(--primary);color:#fff}
+.tab .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:999px;font-size:11px;line-height:17px;background:var(--danger);color:#fff}
+.tab .badge.w{background:var(--warn)}
+
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.kpi b{display:block;font-size:19px;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi small{color:var(--muted);font-size:12px}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:16px}
+@media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+.filters{display:grid;gap:8px 10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-items:end;margin-bottom:12px}
+.filters .wide{grid-column:span 2}
+@media (max-width:520px){.filters .wide{grid-column:auto}}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.toolbar .sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--tint);color:var(--primary);border-radius:999px;padding:2px 4px 2px 10px;font-weight:600}
+.chip button{padding:0 6px;background:transparent;color:inherit;font-size:13px}
+
+.scroll{overflow:auto;border-radius:12px;border:1px solid var(--border);max-height:68vh}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--panel);color:var(--muted);text-align:left;padding:7px 10px;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;border-bottom:1px solid var(--border);z-index:1;white-space:nowrap}
+th.sortable{cursor:pointer}
+th.sortable:hover{color:var(--ink)}
+td{padding:5px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:var(--zebra)}
+tbody tr:hover td{background:var(--tint)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nowrap{white-space:nowrap}
+.muted{color:var(--muted)}
+.link{color:var(--primary);cursor:pointer;font-weight:600;text-decoration:none;background:none;border:0;padding:0;font-size:inherit;border-radius:0}
+.link:hover{text-decoration:underline;background:none}
+tr.total td{font-weight:700;background:var(--bg)!important;position:sticky;bottom:0}
+tr.sub td{font-weight:700;background:var(--tint)!important}
+tr.bad td{background:color-mix(in oklab,var(--danger) 9%,transparent)!important}
+.pager{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:10px;font-size:13px;color:var(--muted)}
+
+.checks{display:flex;flex-direction:column;gap:8px}
+.check{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:12px;padding:10px 14px;background:var(--panel)}
+.check .lvl{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;margin-top:1px}
+.lvl.ok{background:var(--ok)}.lvl.warn{background:var(--warn)}.lvl.err{background:var(--danger)}.lvl.info{background:var(--muted)}
+.check .body{flex:1;min-width:0}
+.check .t{font-weight:700}
+.check .d{color:var(--muted);font-size:13px}
+.check .ex{font-size:12.5px;margin-top:4px;word-break:break-all}
+.check .cnt{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+.ref{font-size:12.5px;color:var(--muted);margin-top:14px}
+.ok-t{color:var(--ok)}.err-t{color:var(--danger)}.warn-t{color:var(--warn)}
+.busy{position:fixed;inset:0;display:grid;place-items:center;background:color-mix(in oklab,var(--bg) 70%,transparent);z-index:40;font-weight:600}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="home-link" href="../../" title="Retour au menu principal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Menu principal</span></a>
+  <span class="app-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span>
+  <span class="app-name">Visualiseur FEC</span>
+  <span class="private">🔒 Privé · 100 % local</span>
+</header>
+
+<div class="wrap">
+  <div id="intro">
+    <h1>Visualiseur de fichier des écritures comptables</h1>
+    <p class="lead">Ouvrez un FEC (.txt, tabulation ou barre verticale) : écritures, balance, grand livre, journaux et contrôles de conformité. Le fichier est lu dans le navigateur, rien n’est envoyé.</p>
+    <label class="drop" id="drop" tabindex="0">
+      <span class="ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span>
+      <b>Déposez un FEC ici</b>
+      <span>ou cliquez pour choisir le fichier (SIRENFECAAAAMMJJ.txt)</span>
+      <input type="file" id="fileInput" accept=".txt,.csv,.tsv,text/plain" class="hidden">
+    </label>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="filebar">
+      <span class="name" id="fName"></span>
+      <span class="meta" id="fMeta"></span>
+      <span class="sp"></span>
+      <button class="sec" id="btnOther">Ouvrir un autre FEC</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-v="synth">Synthèse</button>
+      <button class="tab" data-v="ecr">Écritures</button>
+      <button class="tab" data-v="bal">Balance</button>
+      <button class="tab" data-v="gl">Grand livre</button>
+      <button class="tab" data-v="jnl">Journaux</button>
+      <button class="tab" data-v="ctrl">Contrôles<span id="ctrlBadge"></span></button>
+    </nav>
+
+    <!-- Synthèse -->
+    <section id="v-synth">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card"><h2>Soldes par classe</h2><div class="scroll" style="max-height:none"><table id="tClasses"></table></div></div>
+        <div class="card"><h2>Points de contrôle</h2><div id="synthChecks" class="checks"></div>
+          <p class="ref">Détail dans l’onglet Contrôles.</p></div>
+      </div>
+    </section>
+
+    <!-- Écritures -->
+    <section id="v-ecr" class="hidden card">
+      <div class="filters">
+        <div class="wide"><label for="fQ">Recherche (libellé, pièce, compte…)</label><input type="search" id="fQ" placeholder="ex. loyer, FA2026-0012…"></div>
+        <div><label for="fJ">Journal</label><select id="fJ"></select></div>
+        <div><label for="fC">Compte commence par</label><input type="text" id="fC" placeholder="ex. 401, 6061"></div>
+        <div><label for="fD1">Du</label><input type="date" id="fD1"></div>
+        <div><label for="fD2">Au</label><input type="date" id="fD2"></div>
+        <div><label for="fM1">Montant min.</label><input type="number" id="fM1" step="0.01"></div>
+        <div><label for="fM2">Montant max.</label><input type="number" id="fM2" step="0.01"></div>
+        <div><label class="chk"><input type="checkbox" id="fUnb"> Écritures déséquilibrées</label><label class="chk" style="margin-top:6px"><input type="checkbox" id="fUnlet"> Non lettrées</label></div>
+      </div>
+      <div class="toolbar"><span id="ecrInfo"></span><span id="ecrChip"></span><span class="sp"></span>
+        <button class="ghost" id="ecrReset">↺ Effacer les filtres</button><button class="sec" id="ecrCsv">Exporter (CSV)</button></div>
+      <div class="scroll"><table id="tEcr"></table></div>
+      <div class="pager" id="ecrPager"></div>
+    </section>
+
+    <!-- Balance -->
+    <section id="v-bal" class="hidden card">
+      <div class="filters">
+        <div class="wide"><label for="bQ">Compte ou libellé</label><input type="search" id="bQ"></div>
+        <div><label for="bCl">Classe</label><select id="bCl"><option value="">Toutes</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></div>
+        <div><label for="bMode">Niveau</label><select id="bMode"><option value="cpt">Comptes généraux</option><option value="aux">Comptes auxiliaires</option><option value="r3">Regroupé (3 chiffres)</option><option value="r2">Regroupé (2 chiffres)</option></select></div>
+        <div><label class="chk"><input type="checkbox" id="bNz" checked> Masquer les soldes nuls</label></div>
+      </div>
+      <div class="toolbar"><span id="balInfo"></span><span class="sp"></span><button class="sec" id="balCsv">Exporter (CSV)</button></div>
+      <div class="scroll"><table id="tBal"></table></div>
+    </section>
+
+    <!-- Grand livre -->
+    <section id="v-gl" class="hidden card">
+      <div class="filters">
+        <div class="wide"><label for="gAcc">Compte</label><input type="text" id="gAcc" list="accList" placeholder="Saisir ou choisir un compte"><datalist id="accList"></datalist></div>
+        <div><label for="gAux">Auxiliaire (facultatif)</label><input type="text" id="gAux" list="auxList"><datalist id="auxList"></datalist></div>
+        <div><label for="gD1">Du</label><input type="date" id="gD1"></div>
+        <div><label for="gD2">Au</label><input type="date" id="gD2"></div>
+      </div>
+      <div class="toolbar"><span id="glInfo"></span><span class="sp"></span><button class="sec" id="glCsv">Exporter (CSV)</button></div>
+      <div class="scroll"><table id="tGl"></table></div>
+    </section>
+
+    <!-- Journaux -->
+    <section id="v-jnl" class="hidden">
+      <div class="grid2" style="margin-top:0">
+        <div class="card"><h2>Par journal</h2><div class="scroll"><table id="tJnl"></table></div></div>
+        <div class="card"><h2>Par mois</h2><div class="scroll"><table id="tMois"></table></div></div>
+      </div>
+    </section>
+
+    <!-- Contrôles -->
+    <section id="v-ctrl" class="hidden card">
+      <h2>Contrôles de structure et de cohérence</h2>
+      <div class="checks" id="checks"></div>
+      <p class="ref">Référentiel : article A47 A-1 du livre des procédures fiscales (structure du FEC, 18 champs, dates AAAAMMJJ, nom SIRENFECAAAAMMJJ) et article L47 A du LPF. Ces contrôles sont une aide : ils ne valent pas validation de conformité du FEC, qui reste à apprécier par le responsable du dossier.</p>
+    </section>
+  </div>
+</div>
+<div class="busy hidden" id="busy">Lecture du FEC…</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const NF = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = (cents) => (cents ? NF.format(cents / 100) : '');
+  const fmt0 = (cents) => NF.format(cents / 100);
+  const fmtInt = (n) => n.toLocaleString('fr-FR');
+  const dfr = (d) => (d && d.length === 8 ? `${d.slice(6)}/${d.slice(4, 6)}/${d.slice(0, 4)}` : d || '');
+  const iso2d = (v) => (v ? v.replace(/-/g, '') : '');
+
+  // Champs de l'article A47 A-1 LPF, dans l'ordre
+  const STD = ['JournalCode', 'JournalLib', 'EcritureNum', 'EcritureDate', 'CompteNum', 'CompteLib', 'CompAuxNum', 'CompAuxLib', 'PieceRef', 'PieceDate', 'EcritureLib', 'Debit', 'Credit', 'EcritureLet', 'DateLet', 'ValidDate', 'Montantdevise', 'Idevise'];
+
+  let F = null; // FEC chargé
+
+  // ------------------------------------------------------------------ lecture
+  function decode(buf) {
+    try { return { text: new TextDecoder('utf-8', { fatal: true }).decode(buf), enc: 'UTF-8' }; }
+    catch { return { text: new TextDecoder('windows-1252').decode(buf), enc: 'ISO-8859-15 / Windows-1252' }; }
+  }
+  function parseAmount(s) {
+    s = (s || '').trim().replace(/[\s  ]/g, '');
+    if (!s) return 0;
+    if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '');
+    s = s.replace(',', '.');
+    const v = Number(s);
+    return Number.isFinite(v) ? Math.round(v * 100) : NaN;
+  }
+  function parseDate(s) {
+    s = (s || '').trim();
+    if (!s) return { d: '', ok: true, empty: true };
+    let m = /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    let alt = false;
+    if (!m) { const m2 = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(s); if (m2) { m = [s, m2[3], m2[2], m2[1]]; alt = true; } }
+    if (!m) { const m3 = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m3) { m = m3; alt = true; } }
+    if (!m) return { d: '', raw: s, ok: false };
+    const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    const ok = dt.getUTCFullYear() === +m[1] && dt.getUTCMonth() === +m[2] - 1 && dt.getUTCDate() === +m[3];
+    // Date impossible (ex. 31/02) : écartée des calculs, texte d'origine conservé pour l'affichage
+    return ok ? { d: m[1] + m[2] + m[3], ok, alt } : { d: '', raw: s, ok: false };
+  }
+
+  function parseFEC(name, buf) {
+    let { text, enc } = decode(buf);
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    const lines = text.split(/\r?\n/);
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    const head = lines[0] || '';
+    const sep = (head.split('\t').length >= head.split('|').length) ? '\t' : '|';
+    const cols = head.split(sep).map((c) => c.trim());
+    const idx = {};
+    cols.forEach((c, i) => { idx[c.toLowerCase()] = i; });
+    const col = (n) => idx[n.toLowerCase()];
+    const montantSens = col('Debit') == null && col('Montant') != null && col('Sens') != null;
+    const issues = { fields: [], date: [], amount: [], altDate: 0 };
+
+    const rows = [];
+    for (let li = 1; li < lines.length; li++) {
+      const raw = lines[li];
+      if (!raw.trim()) continue;
+      const f = raw.split(sep);
+      if (f.length !== cols.length) issues.fields.push(li + 1);
+      const g = (n) => { const i = col(n); return i == null ? '' : (f[i] ?? '').trim(); };
+      let debit, credit;
+      if (montantSens) {
+        const m = parseAmount(g('Montant')); const s = g('Sens').toUpperCase();
+        const isD = s === 'D' || s === '+1' || s === '1';
+        debit = isD ? m : 0; credit = isD ? 0 : m;
+      } else { debit = parseAmount(g('Debit')); credit = parseAmount(g('Credit')); }
+      if (Number.isNaN(debit) || Number.isNaN(credit)) { issues.amount.push(li + 1); debit = debit || 0; credit = credit || 0; }
+      const ed = parseDate(g('EcritureDate')), pd = parseDate(g('PieceDate')), vd = parseDate(g('ValidDate')), dl = parseDate(g('DateLet'));
+      if (!ed.ok || ed.empty || !pd.ok || !vd.ok || !dl.ok) issues.date.push(li + 1);
+      if (ed.alt || pd.alt || vd.alt) issues.altDate++;
+      rows.push({
+        l: li + 1, jc: g('JournalCode'), jl: g('JournalLib'), num: g('EcritureNum'), date: ed.d, rawDate: ed.raw || '',
+        cpt: g('CompteNum'), cl: g('CompteLib'), aux: g('CompAuxNum'), auxl: g('CompAuxLib'),
+        pr: g('PieceRef'), pdate: pd.d, lib: g('EcritureLib'), d: debit, c: credit,
+        let: g('EcritureLet'), dlet: dl.d, vdate: vd.d, mdev: g('Montantdevise'), dev: g('Idevise'),
+      });
+    }
+    return { name, size: buf.byteLength, enc, sep, cols, montantSens, rows, issues };
+  }
+
+  // ------------------------------------------------------------------ analyse
+  function analyse(F) {
+    const R = F.rows;
+    const ecr = new Map(); // clé journal|num
+    const jn = new Map(), months = new Map(), accounts = new Map(), auxs = new Map();
+    let td = 0, tc = 0, dmin = '99999999', dmax = '';
+    for (let i = 0; i < R.length; i++) {
+      const r = R[i];
+      td += r.d; tc += r.c;
+      if (r.date) { if (r.date < dmin) dmin = r.date; if (r.date > dmax) dmax = r.date; }
+      const k = r.jc + '|' + r.num;
+      let e = ecr.get(k); if (!e) { e = { jc: r.jc, num: r.num, d: 0, c: 0, idx: [], dates: new Set() }; ecr.set(k, e); }
+      e.d += r.d; e.c += r.c; e.idx.push(i); e.dates.add(r.date);
+      r.k = k;
+      let j = jn.get(r.jc); if (!j) { j = { jc: r.jc, jl: r.jl, d: 0, c: 0, n: 0, e: new Set() }; jn.set(r.jc, j); }
+      j.d += r.d; j.c += r.c; j.n++; j.e.add(r.num);
+      const mo = r.date.slice(0, 6);
+      let m = months.get(mo); if (!m) { m = { mo, d: 0, c: 0, n: 0 }; months.set(mo, m); }
+      m.d += r.d; m.c += r.c; m.n++;
+      let a = accounts.get(r.cpt); if (!a) { a = { cpt: r.cpt, lib: r.cl, d: 0, c: 0, n: 0, libs: new Set() }; accounts.set(r.cpt, a); }
+      a.d += r.d; a.c += r.c; a.n++; if (!a.lib && r.cl) a.lib = r.cl; if (r.cl) a.libs.add(r.cl);
+      if (r.aux) { let x = auxs.get(r.aux); if (!x) { x = { cpt: r.aux, lib: r.auxl, gen: r.cpt, d: 0, c: 0, n: 0 }; auxs.set(r.aux, x); } x.d += r.d; x.c += r.c; x.n++; }
+    }
+    const unbalanced = new Set();
+    for (const [k, e] of ecr) if (e.d !== e.c) unbalanced.add(k);
+    for (const r of R) r.ub = unbalanced.has(r.k);
+    // Résultat : classes 7 − 6 (avant écritures de clôture le cas échéant)
+    let p = 0, ch = 0;
+    for (const a of accounts.values()) { if (a.cpt[0] === '7') p += a.c - a.d; else if (a.cpt[0] === '6') ch += a.d - a.c; }
+    F.a = { ecr, jn, months, accounts, auxs, td, tc, dmin: dmin === '99999999' ? '' : dmin, dmax, unbalanced, result: p - ch, produits: p, charges: ch };
+    F.checks = runChecks(F);
+  }
+
+  // ------------------------------------------------------------------ contrôles
+  function runChecks(F) {
+    const R = F.rows, A = F.a, out = [];
+    const add = (lvl, t, d, rows = [], ex = '') => out.push({ lvl, t, d, n: rows.length, rows, ex });
+    const sample = (arr, f) => arr.slice(0, 5).map(f).join(' · ') + (arr.length > 5 ? ' …' : '');
+
+    // Nom du fichier
+    const fm = /^(\d{9})FEC(\d{8})/i.exec(F.name);
+    F.siren = fm ? fm[1] : ''; F.cloture = fm ? fm[2] : '';
+    if (fm) add('ok', 'Nom du fichier', `SIREN ${fm[1]}, clôture au ${dfr(fm[2])} (format SIRENFECAAAAMMJJ).`);
+    else add('warn', 'Nom du fichier', 'Le nom ne suit pas le format SIRENFECAAAAMMJJ (ex. 123456789FEC20261231.txt).');
+
+    // Colonnes
+    const lower = F.cols.map((c) => c.toLowerCase());
+    const expected = F.montantSens ? STD.flatMap((c) => (c === 'Debit' ? ['Montant'] : c === 'Credit' ? ['Sens'] : [c])) : STD;
+    const missing = expected.filter((c) => !lower.includes(c.toLowerCase()));
+    const exact = expected.every((c, i) => F.cols[i] === c);
+    if (missing.length) add('err', 'Champs obligatoires', `Champs absents : ${missing.join(', ')}.`);
+    else if (!exact) add('warn', 'Champs obligatoires', `Tous les champs sont présents, mais l’ordre ou l’écriture des noms diffère du modèle : ${F.cols.slice(0, 18).join(', ')}.`);
+    else add('ok', 'Champs obligatoires', `Les ${expected.length} champs sont présents, dans l’ordre${F.montantSens ? ' (variante Montant / Sens)' : ''}.`);
+    if (F.cols.length > expected.length) add('info', 'Champs complémentaires', `${F.cols.length - expected.length} champ(s) en plus : ${F.cols.slice(expected.length).join(', ')} (normal pour certains régimes, ex. BNC / BA de trésorerie).`);
+    add('info', 'Encodage et séparateur', `${F.enc}, séparateur ${F.sep === '\t' ? 'tabulation' : 'barre verticale « | »'}.`);
+
+    // Lignes mal formées
+    if (F.issues.fields.length) add('err', 'Nombre de champs par ligne', 'Lignes dont le nombre de champs diffère de l’en-tête (séparateur présent dans un libellé ?).', F.issues.fields.map((l) => R.findIndex((r) => r.l === l)).filter((i) => i >= 0), 'Lignes ' + sample(F.issues.fields, String));
+    else add('ok', 'Nombre de champs par ligne', 'Toutes les lignes ont le même nombre de champs que l’en-tête.');
+
+    const pick = (fn) => { const a = []; for (let i = 0; i < R.length; i++) if (fn(R[i])) a.push(i); return a; };
+    const dateBad = F.issues.date.map((l) => R.findIndex((r) => r.l === l)).filter((i) => i >= 0);
+    if (dateBad.length) add('err', 'Dates', 'Dates absentes ou invalides (EcritureDate obligatoire ; format attendu AAAAMMJJ).', dateBad, 'Lignes ' + sample(dateBad, (i) => R[i].l));
+    else add('ok', 'Dates', 'Toutes les dates sont valides.');
+    if (F.issues.altDate) add('warn', 'Format des dates', `${fmtInt(F.issues.altDate)} ligne(s) avec des dates au format JJ/MM/AAAA ou AAAA-MM-JJ au lieu de AAAAMMJJ.`);
+    const amtBad = F.issues.amount.map((l) => R.findIndex((r) => r.l === l)).filter((i) => i >= 0);
+    if (amtBad.length) add('err', 'Montants', 'Montants illisibles.', amtBad);
+
+    // Équilibre
+    if (A.td !== A.tc) add('err', 'Équilibre général', `Total débit ${fmt0(A.td)} ≠ total crédit ${fmt0(A.tc)} (écart ${fmt0(A.td - A.tc)}).`);
+    else add('ok', 'Équilibre général', `Débit = crédit = ${fmt0(A.td)}.`);
+    const ub = pick((r) => r.ub);
+    if (A.unbalanced.size) add('err', 'Écritures déséquilibrées', `${fmtInt(A.unbalanced.size)} écriture(s) (même journal et même numéro) dont le débit diffère du crédit.`, ub, sample([...A.unbalanced], (k) => k.replace('|', ' n° ')));
+    else add('ok', 'Écritures équilibrées', `Les ${fmtInt(A.ecr.size)} écritures sont équilibrées.`);
+    const multiDate = [...A.ecr.values()].filter((e) => e.dates.size > 1);
+    if (multiDate.length) add('warn', 'Dates au sein d’une écriture', `${fmtInt(multiDate.length)} écriture(s) portent plusieurs dates d’écriture différentes.`, multiDate.flatMap((e) => e.idx), sample(multiDate, (e) => e.jc + ' n° ' + e.num));
+
+    // Période
+    if (F.cloture && A.dmax > F.cloture) {
+      const after = pick((r) => r.date > F.cloture);
+      add('warn', 'Période', `Écritures datées après la clôture indiquée dans le nom du fichier (${dfr(F.cloture)}).`, after);
+    }
+    if (A.dmin && A.dmax) {
+      const d1 = new Date(Date.UTC(+A.dmin.slice(0, 4), +A.dmin.slice(4, 6) - 1, +A.dmin.slice(6)));
+      const d2 = new Date(Date.UTC(+A.dmax.slice(0, 4), +A.dmax.slice(4, 6) - 1, +A.dmax.slice(6)));
+      const days = Math.round((d2 - d1) / 864e5) + 1;
+      add(days > 366 ? 'warn' : 'info', 'Période couverte', `Du ${dfr(A.dmin)} au ${dfr(A.dmax)} (${days} jours)${days > 366 ? ' : plus de 12 mois, exercice long ou écritures hors période ?' : '.'}`);
+    }
+
+    // Lignes
+    const zero = pick((r) => r.d === 0 && r.c === 0);
+    if (zero.length) add('warn', 'Lignes à zéro', 'Lignes sans montant au débit ni au crédit.', zero);
+    const both = pick((r) => r.d !== 0 && r.c !== 0);
+    if (both.length) add('warn', 'Débit et crédit sur la même ligne', 'Lignes mouvementées à la fois au débit et au crédit.', both);
+    const neg = pick((r) => r.d < 0 || r.c < 0);
+    if (neg.length) add('warn', 'Montants négatifs', 'Montants négatifs au débit ou au crédit.', neg);
+
+    // Champs obligatoires renseignés
+    const req = [['JournalCode', (r) => !r.jc], ['JournalLib', (r) => !r.jl], ['EcritureNum', (r) => !r.num], ['CompteNum', (r) => !r.cpt], ['CompteLib', (r) => !r.cl], ['PieceRef', (r) => !r.pr], ['PieceDate', (r) => !r.pdate], ['EcritureLib', (r) => !r.lib], ['ValidDate', (r) => !r.vdate]];
+    for (const [n, fn] of req) { const a = pick(fn); if (a.length) add(n === 'ValidDate' || n === 'CompteNum' || n === 'EcritureNum' ? 'err' : 'warn', `${n} non renseigné`, `Champ obligatoire vide.`, a); }
+    const auxNoLib = pick((r) => r.aux && !r.auxl);
+    if (auxNoLib.length) add('warn', 'CompAuxLib non renseigné', 'Compte auxiliaire sans libellé.', auxNoLib);
+    const letIncoh = pick((r) => (r.let && !r.dlet) || (!r.let && r.dlet));
+    if (letIncoh.length) add('warn', 'Lettrage incomplet', 'Code de lettrage sans date de lettrage, ou l’inverse.', letIncoh);
+    const devIncoh = pick((r) => (r.mdev && !r.dev) || (!r.mdev && r.dev));
+    if (devIncoh.length) add('warn', 'Devise incomplète', 'Montant en devise sans code devise, ou l’inverse.', devIncoh);
+    const valBefore = pick((r) => r.vdate && r.date && r.vdate < r.date);
+    if (valBefore.length) add('info', 'Validation antérieure à la date d’écriture', 'Écritures validées avant leur date comptable (abonnements, écritures anticipées ?).', valBefore);
+
+    // Plan de comptes
+    const badAcc = pick((r) => !/^[1-9]/.test(r.cpt));
+    if (badAcc.length) add('warn', 'Numéros de compte', 'Comptes ne commençant pas par un chiffre de 1 à 9 (plan comptable général).', badAcc, sample([...new Set(badAcc.map((i) => R[i].cpt))], String));
+    const libVar = [...A.accounts.values()].filter((a) => a.libs.size > 1);
+    if (libVar.length) add('info', 'Libellés de compte variables', `${libVar.length} compte(s) avec plusieurs libellés différents.`, [], sample(libVar, (a) => a.cpt));
+
+    // Chronologie de la numérotation par journal
+    const chrono = [];
+    for (const j of A.jn.values()) {
+      const list = [...A.ecr.values()].filter((e) => e.jc === j.jc && /^\d+$/.test(e.num)).sort((a, b) => +a.num - +b.num);
+      for (let i = 1; i < list.length; i++) {
+        const prev = [...list[i - 1].dates].sort().pop(), cur = [...list[i].dates].sort()[0];
+        if (cur && prev && cur < prev) chrono.push(...list[i].idx);
+      }
+    }
+    if (chrono.length) add('info', 'Ordre chronologique', 'Écritures dont la date est antérieure à celle de l’écriture de numéro précédent dans le même journal.', chrono);
+    return out;
+  }
+
+  // ------------------------------------------------------------------ rendu : synthèse
+  function renderSynth() {
+    const A = F.a;
+    const kp = [
+      ['SIREN', F.siren || '—', F.cloture ? 'Clôture ' + dfr(F.cloture) : ''],
+      ['Période', A.dmin ? dfr(A.dmin) : '—', A.dmax ? 'au ' + dfr(A.dmax) : ''],
+      ['Lignes', fmtInt(F.rows.length), fmtInt(A.ecr.size) + ' écritures'],
+      ['Journaux', fmtInt(A.jn.size), fmtInt(A.accounts.size) + ' comptes · ' + fmtInt(A.auxs.size) + ' auxiliaires'],
+      ['Total débit', fmt0(A.td) + ' €', A.td === A.tc ? '<span class="ok-t">équilibré</span>' : '<span class="err-t">écart ' + fmt0(A.td - A.tc) + ' €</span>'],
+      ['Produits (cl. 7)', fmt0(A.produits) + ' €', ''],
+      ['Charges (cl. 6)', fmt0(A.charges) + ' €', ''],
+      [A.result >= 0 ? 'Bénéfice (7 − 6)' : 'Perte (7 − 6)', fmt0(A.result) + ' €', 'hors écritures de clôture'],
+    ];
+    $('kpis').innerHTML = kp.map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+    const cls = {};
+    for (const a of A.accounts.values()) { const k = a.cpt[0] || '?'; (cls[k] ||= { d: 0, c: 0 }); cls[k].d += a.d; cls[k].c += a.c; }
+    const NAMES = { 1: 'Capitaux', 2: 'Immobilisations', 3: 'Stocks', 4: 'Tiers', 5: 'Financiers', 6: 'Charges', 7: 'Produits', 8: 'Spéciaux', 9: 'Analytique' };
+    $('tClasses').innerHTML = '<thead><tr><th>Classe</th><th class="n">Débit</th><th class="n">Crédit</th><th class="n">Solde</th></tr></thead><tbody>' +
+      Object.keys(cls).sort().map((k) => `<tr><td>${esc(k)} · ${NAMES[k] || ''}</td><td class="n">${fmt0(cls[k].d)}</td><td class="n">${fmt0(cls[k].c)}</td><td class="n">${fmt0(Math.abs(cls[k].d - cls[k].c))} ${cls[k].d - cls[k].c > 0 ? 'D' : cls[k].d - cls[k].c < 0 ? 'C' : ''}</td></tr>`).join('') + '</tbody>';
+    const important = F.checks.filter((c) => c.lvl === 'err' || c.lvl === 'warn');
+    $('synthChecks').innerHTML = important.length
+      ? important.slice(0, 8).map(checkHtml).join('') + (important.length > 8 ? `<p class="muted">… et ${important.length - 8} autre(s)</p>` : '')
+      : '<div class="check"><span class="lvl ok">✓</span><div class="body"><div class="t">Aucune anomalie détectée</div><div class="d">Structure, dates, montants et équilibre conformes aux contrôles effectués.</div></div></div>';
+    const nErr = F.checks.filter((c) => c.lvl === 'err').length, nWarn = F.checks.filter((c) => c.lvl === 'warn').length;
+    $('ctrlBadge').innerHTML = nErr ? `<span class="badge">${nErr}</span>` : nWarn ? `<span class="badge w">${nWarn}</span>` : '';
+  }
+  function checkHtml(c, i) {
+    const ico = { ok: '✓', warn: '!', err: '✕', info: 'i' }[c.lvl];
+    const id = F.checks.indexOf(c);
+    return `<div class="check"><span class="lvl ${c.lvl}">${ico}</span><div class="body"><div class="t">${esc(c.t)}</div><div class="d">${esc(c.d)}</div>${c.ex ? `<div class="ex muted">${esc(c.ex)}</div>` : ''}</div>` +
+      (c.n ? `<span class="cnt">${fmtInt(c.n)}</span><button class="sec" data-check="${id}">Voir</button>` : '') + '</div>';
+  }
+  function renderChecks() { $('checks').innerHTML = F.checks.map(checkHtml).join(''); }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-check]'); if (!b) return;
+    const c = F.checks[+b.dataset.check];
+    resetEcrFilters(); ecrSel = { label: c.t, set: new Set(c.rows) }; show('ecr');
+  });
+
+  // ------------------------------------------------------------------ rendu : écritures
+  let ecrSel = null, ecrPage = 0, ecrList = [];
+  const PAGE = 200;
+  function resetEcrFilters() { ['fQ', 'fC', 'fD1', 'fD2', 'fM1', 'fM2'].forEach((id) => { $(id).value = ''; }); $('fJ').value = ''; $('fUnb').checked = false; $('fUnlet').checked = false; ecrSel = null; ecrPage = 0; }
+  function filterEcr() {
+    const q = $('fQ').value.trim().toLowerCase(), j = $('fJ').value, c = $('fC').value.trim();
+    const d1 = iso2d($('fD1').value), d2 = iso2d($('fD2').value);
+    const m1 = $('fM1').value === '' ? null : Math.round(+$('fM1').value * 100), m2 = $('fM2').value === '' ? null : Math.round(+$('fM2').value * 100);
+    const unb = $('fUnb').checked, unlet = $('fUnlet').checked;
+    const R = F.rows, out = [];
+    for (let i = 0; i < R.length; i++) {
+      const r = R[i];
+      if (ecrSel && !ecrSel.set.has(i)) continue;
+      if (j && r.jc !== j) continue;
+      if (c && !(r.cpt.startsWith(c) || r.aux.startsWith(c))) continue;
+      if (d1 && r.date < d1) continue;
+      if (d2 && r.date > d2) continue;
+      const m = Math.max(Math.abs(r.d), Math.abs(r.c));
+      if (m1 != null && m < m1) continue;
+      if (m2 != null && m > m2) continue;
+      if (unb && !r.ub) continue;
+      if (unlet && r.let) continue;
+      if (q && !(r.lib.toLowerCase().includes(q) || r.pr.toLowerCase().includes(q) || r.cl.toLowerCase().includes(q) || r.auxl.toLowerCase().includes(q) || r.cpt.startsWith(q) || r.num.toLowerCase() === q || (r.aux && r.aux.toLowerCase().startsWith(q)))) continue;
+      out.push(i);
+    }
+    return out;
+  }
+  function renderEcr() {
+    ecrList = filterEcr();
+    let d = 0, c = 0; for (const i of ecrList) { d += F.rows[i].d; c += F.rows[i].c; }
+    const pages = Math.max(1, Math.ceil(ecrList.length / PAGE)); if (ecrPage >= pages) ecrPage = pages - 1;
+    const slice = ecrList.slice(ecrPage * PAGE, ecrPage * PAGE + PAGE);
+    $('ecrInfo').textContent = `${fmtInt(ecrList.length)} ligne(s) · débit ${fmt0(d)} · crédit ${fmt0(c)} · solde ${fmt0(d - c)}`;
+    $('ecrChip').innerHTML = ecrSel ? `<span class="chip">${esc(ecrSel.label)}<button id="chipX" aria-label="Retirer ce filtre">✕</button></span>` : '';
+    if ($('chipX')) $('chipX').onclick = () => { ecrSel = null; ecrPage = 0; renderEcr(); };
+    $('tEcr').innerHTML = '<thead><tr><th>Jnl</th><th>N°</th><th>Date</th><th>Compte</th><th>Libellé compte</th><th>Auxiliaire</th><th>Pièce</th><th>Libellé</th><th class="n">Débit</th><th class="n">Crédit</th><th>Let.</th><th>Validée</th></tr></thead><tbody>' +
+      slice.map((i) => { const r = F.rows[i]; return `<tr class="${r.ub ? 'bad' : ''}"><td class="nowrap" title="${esc(r.jl)}">${esc(r.jc)}</td><td class="nowrap"><button class="link" data-ecr="${esc(r.k)}" title="Voir toute l’écriture">${esc(r.num)}</button></td><td class="nowrap">${r.date ? dfr(r.date) : `<span class="err-t">${esc(r.rawDate) || '—'}</span>`}</td><td class="nowrap"><button class="link" data-gl="${esc(r.cpt)}" title="Grand livre du compte">${esc(r.cpt)}</button></td><td>${esc(r.cl)}</td><td class="nowrap" title="${esc(r.auxl)}">${esc(r.aux)}</td><td class="nowrap">${esc(r.pr)}</td><td>${esc(r.lib)}</td><td class="n">${fmt(r.d)}</td><td class="n">${fmt(r.c)}</td><td class="nowrap">${esc(r.let)}</td><td class="nowrap muted">${dfr(r.vdate)}</td></tr>`; }).join('') +
+      (slice.length ? '' : '<tr><td colspan="12" class="muted">Aucune ligne ne correspond aux filtres.</td></tr>') + '</tbody>';
+    $('ecrPager').innerHTML = pages > 1 ? `<button class="ghost" data-pg="0" ${ecrPage === 0 ? 'disabled' : ''}>«</button><button class="ghost" data-pg="${ecrPage - 1}" ${ecrPage === 0 ? 'disabled' : ''}>‹</button> Page ${ecrPage + 1} / ${pages} <button class="ghost" data-pg="${ecrPage + 1}" ${ecrPage >= pages - 1 ? 'disabled' : ''}>›</button><button class="ghost" data-pg="${pages - 1}" ${ecrPage >= pages - 1 ? 'disabled' : ''}>»</button>` : '';
+  }
+  $('ecrPager').addEventListener('click', (e) => { const b = e.target.closest('[data-pg]'); if (!b) return; ecrPage = +b.dataset.pg; renderEcr(); $('tEcr').parentElement.scrollTop = 0; });
+  ['fQ', 'fJ', 'fC', 'fD1', 'fD2', 'fM1', 'fM2', 'fUnb', 'fUnlet'].forEach((id) => $(id).addEventListener('input', debounce(() => { ecrPage = 0; renderEcr(); }, 180)));
+  $('ecrReset').onclick = () => { resetEcrFilters(); renderEcr(); };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-ecr]');
+    if (a) { const ent = F.a.ecr.get(a.dataset.ecr); resetEcrFilters(); ecrSel = { label: `Écriture ${ent.jc} n° ${ent.num}`, set: new Set(ent.idx) }; show('ecr'); return; }
+    const g = e.target.closest('[data-gl]');
+    if (g) { $('gAcc').value = g.dataset.gl; $('gAux').value = g.dataset.aux || ''; show('gl'); }
+  });
+
+  // ------------------------------------------------------------------ rendu : balance
+  let balRows = [];
+  function renderBal() {
+    const q = $('bQ').value.trim().toLowerCase(), cl = $('bCl').value, mode = $('bMode').value, nz = $('bNz').checked;
+    let src;
+    if (mode === 'aux') src = [...F.a.auxs.values()];
+    else if (mode === 'cpt') src = [...F.a.accounts.values()];
+    else {
+      const n = mode === 'r3' ? 3 : 2, g = new Map();
+      for (const a of F.a.accounts.values()) { const k = a.cpt.slice(0, n); let x = g.get(k); if (!x) { x = { cpt: k, lib: '', d: 0, c: 0, n: 0 }; g.set(k, x); } x.d += a.d; x.c += a.c; x.n += a.n; }
+      src = [...g.values()];
+    }
+    balRows = src.filter((a) => (!cl || (mode === 'aux' ? a.gen : a.cpt)[0] === cl) && (!nz || a.d !== a.c) && (!q || a.cpt.toLowerCase().startsWith(q) || (a.lib || '').toLowerCase().includes(q)))
+      .sort((a, b) => a.cpt.localeCompare(b.cpt, 'fr', { numeric: true }));
+    let d = 0, c = 0, sd = 0, sc = 0;
+    for (const a of balRows) { d += a.d; c += a.c; const s = a.d - a.c; if (s > 0) sd += s; else sc -= s; }
+    $('balInfo').textContent = `${fmtInt(balRows.length)} compte(s)`;
+    const glAttr = (a) => mode === 'aux' ? `data-gl="${esc(a.gen)}" data-aux="${esc(a.cpt)}"` : mode === 'cpt' ? `data-gl="${esc(a.cpt)}"` : '';
+    $('tBal').innerHTML = `<thead><tr><th>Compte</th><th>Libellé</th>${mode === 'aux' ? '<th>Collectif</th>' : ''}<th class="n">Mouv. débit</th><th class="n">Mouv. crédit</th><th class="n">Solde débiteur</th><th class="n">Solde créditeur</th></tr></thead><tbody>` +
+      balRows.map((a) => { const s = a.d - a.c; return `<tr><td class="nowrap">${glAttr(a) ? `<button class="link" ${glAttr(a)}>${esc(a.cpt)}</button>` : esc(a.cpt)}</td><td>${esc(a.lib)}</td>${mode === 'aux' ? `<td class="nowrap">${esc(a.gen)}</td>` : ''}<td class="n">${fmt(a.d)}</td><td class="n">${fmt(a.c)}</td><td class="n">${s > 0 ? fmt(s) : ''}</td><td class="n">${s < 0 ? fmt(-s) : ''}</td></tr>`; }).join('') +
+      `<tr class="total"><td colspan="${mode === 'aux' ? 3 : 2}">Total</td><td class="n">${fmt0(d)}</td><td class="n">${fmt0(c)}</td><td class="n">${fmt0(sd)}</td><td class="n">${fmt0(sc)}</td></tr></tbody>`;
+  }
+  ['bQ', 'bCl', 'bMode', 'bNz'].forEach((id) => $(id).addEventListener('input', debounce(renderBal, 150)));
+
+  // ------------------------------------------------------------------ rendu : grand livre
+  let glRows = [];
+  function renderGl() {
+    const acc = $('gAcc').value.trim(), aux = $('gAux').value.trim();
+    const d1 = iso2d($('gD1').value), d2 = iso2d($('gD2').value);
+    if (!acc && !aux) { $('tGl').innerHTML = '<tbody><tr><td class="muted">Choisissez un compte (vous pouvez aussi cliquer sur un compte dans la balance ou les écritures).</td></tr></tbody>'; $('glInfo').textContent = ''; glRows = []; return; }
+    glRows = F.rows.filter((r) => (!acc || r.cpt === acc || (acc.length < r.cpt.length && r.cpt.startsWith(acc) && !F.a.accounts.has(acc))) && (!aux || r.aux === aux));
+    glRows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.l - b.l));
+    let before = 0; const shown = [];
+    for (const r of glRows) { if (d1 && r.date < d1) { before += r.d - r.c; continue; } if (d2 && r.date > d2) continue; shown.push(r); }
+    let cum = before, d = 0, c = 0;
+    const a = F.a.accounts.get(acc);
+    $('glInfo').textContent = `${acc}${a ? ' · ' + a.lib : ''}${aux ? ' · auxiliaire ' + aux : ''} — ${fmtInt(shown.length)} ligne(s)`;
+    $('tGl').innerHTML = '<thead><tr><th>Date</th><th>Jnl</th><th>N°</th><th>Pièce</th><th>Libellé</th>' + (aux ? '' : '<th>Aux.</th>') + '<th class="n">Débit</th><th class="n">Crédit</th><th class="n">Solde</th><th>Let.</th></tr></thead><tbody>' +
+      (before ? `<tr class="sub"><td colspan="${aux ? 7 : 8}">Report au ${dfr(d1)}</td><td class="n">${fmt0(before)}</td><td></td></tr>` : '') +
+      shown.map((r) => { cum += r.d - r.c; d += r.d; c += r.c; return `<tr class="${r.ub ? 'bad' : ''}"><td class="nowrap">${dfr(r.date)}</td><td>${esc(r.jc)}</td><td class="nowrap"><button class="link" data-ecr="${esc(r.k)}">${esc(r.num)}</button></td><td class="nowrap">${esc(r.pr)}</td><td>${esc(r.lib)}</td>${aux ? '' : `<td class="nowrap">${esc(r.aux)}</td>`}<td class="n">${fmt(r.d)}</td><td class="n">${fmt(r.c)}</td><td class="n">${fmt0(cum)}</td><td>${esc(r.let)}</td></tr>`; }).join('') +
+      `<tr class="total"><td colspan="${aux ? 5 : 6}">Total de la période</td><td class="n">${fmt0(d)}</td><td class="n">${fmt0(c)}</td><td class="n">${fmt0(Math.abs(cum))} ${cum > 0 ? 'D' : cum < 0 ? 'C' : ''}</td><td></td></tr></tbody>`;
+    glRows = shown;
+  }
+  ['gAcc', 'gAux', 'gD1', 'gD2'].forEach((id) => $(id).addEventListener('input', debounce(renderGl, 200)));
+
+  // ------------------------------------------------------------------ rendu : journaux
+  function renderJnl() {
+    const J = [...F.a.jn.values()].sort((a, b) => a.jc.localeCompare(b.jc));
+    $('tJnl').innerHTML = '<thead><tr><th>Code</th><th>Libellé</th><th class="n">Écritures</th><th class="n">Lignes</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>' +
+      J.map((j) => `<tr class="${j.d !== j.c ? 'bad' : ''}"><td><button class="link" data-jnl="${esc(j.jc)}">${esc(j.jc)}</button></td><td>${esc(j.jl)}</td><td class="n">${fmtInt(j.e.size)}</td><td class="n">${fmtInt(j.n)}</td><td class="n">${fmt0(j.d)}</td><td class="n">${fmt0(j.c)}</td></tr>`).join('') +
+      `<tr class="total"><td colspan="4">Total</td><td class="n">${fmt0(F.a.td)}</td><td class="n">${fmt0(F.a.tc)}</td></tr></tbody>`;
+    const M = [...F.a.months.values()].sort((a, b) => a.mo.localeCompare(b.mo));
+    const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    $('tMois').innerHTML = '<thead><tr><th>Mois</th><th class="n">Lignes</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>' +
+      M.map((m) => `<tr><td>${m.mo ? MOIS[+m.mo.slice(4) - 1] + ' ' + m.mo.slice(0, 4) : '(sans date)'}</td><td class="n">${fmtInt(m.n)}</td><td class="n">${fmt0(m.d)}</td><td class="n">${fmt0(m.c)}</td></tr>`).join('') + '</tbody>';
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-jnl]'); if (!b) return; resetEcrFilters(); $('fJ').value = b.dataset.jnl; show('ecr'); });
+
+  // ------------------------------------------------------------------ exports CSV (Excel FR)
+  function download(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+  const q = (s) => '"' + String(s ?? '').replace(/"/g, '""') + '"';
+  const n = (c) => (c / 100).toFixed(2).replace('.', ',');
+  const base = () => (F.name || 'fec').replace(/\.[^.]+$/, '');
+  $('ecrCsv').onclick = () => download(base() + '-ecritures.csv', ['Journal;Libellé journal;N°;Date;Compte;Libellé compte;Auxiliaire;Libellé auxiliaire;Pièce;Date pièce;Libellé;Débit;Crédit;Lettrage;Date lettrage;Date validation',
+    ...ecrList.map((i) => { const r = F.rows[i]; return [q(r.jc), q(r.jl), q(r.num), q(dfr(r.date)), q(r.cpt), q(r.cl), q(r.aux), q(r.auxl), q(r.pr), q(dfr(r.pdate)), q(r.lib), n(r.d), n(r.c), q(r.let), q(dfr(r.dlet)), q(dfr(r.vdate))].join(';'); })].join('\r\n'));
+  $('balCsv').onclick = () => download(base() + '-balance.csv', ['Compte;Libellé;Mouvement débit;Mouvement crédit;Solde débiteur;Solde créditeur',
+    ...balRows.map((a) => { const s = a.d - a.c; return [q(a.cpt), q(a.lib), n(a.d), n(a.c), s > 0 ? n(s) : '', s < 0 ? n(-s) : ''].join(';'); })].join('\r\n'));
+  $('glCsv').onclick = () => { let cum = 0; download(base() + '-grand-livre-' + ($('gAux').value || $('gAcc').value) + '.csv', ['Date;Journal;N°;Pièce;Libellé;Compte;Auxiliaire;Débit;Crédit;Solde;Lettrage',
+    ...glRows.map((r) => { cum += r.d - r.c; return [q(dfr(r.date)), q(r.jc), q(r.num), q(r.pr), q(r.lib), q(r.cpt), q(r.aux), n(r.d), n(r.c), n(cum), q(r.let)].join(';'); })].join('\r\n')); };
+
+  // ------------------------------------------------------------------ navigation
+  const VIEWS = { synth: renderSynth, ecr: renderEcr, bal: renderBal, gl: renderGl, jnl: renderJnl, ctrl: renderChecks };
+  function show(v) {
+    document.querySelectorAll('#tabs .tab').forEach((t) => t.classList.toggle('on', t.dataset.v === v));
+    Object.keys(VIEWS).forEach((k) => $('v-' + k).classList.toggle('hidden', k !== v));
+    VIEWS[v]();
+    window.scrollTo({ top: 0 });
+  }
+  $('tabs').addEventListener('click', (e) => { const t = e.target.closest('.tab'); if (t) show(t.dataset.v); });
+  function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+  // ------------------------------------------------------------------ chargement
+  async function load(file) {
+    $('busy').classList.remove('hidden');
+    await new Promise((r) => setTimeout(r, 30));
+    try {
+      F = parseFEC(file.name, await file.arrayBuffer());
+      if (!F.rows.length) throw new Error('Aucune ligne d’écriture trouvée.');
+      analyse(F);
+      $('fName').textContent = file.name;
+      $('fMeta').textContent = `${(file.size / 1048576).toFixed(file.size > 1048576 ? 1 : 2).replace('.', ',')} Mo · ${fmtInt(F.rows.length)} lignes`;
+      $('fJ').innerHTML = '<option value="">Tous</option>' + [...F.a.jn.values()].sort((a, b) => a.jc.localeCompare(b.jc)).map((j) => `<option value="${esc(j.jc)}">${esc(j.jc)} · ${esc(j.jl)}</option>`).join('');
+      $('accList').innerHTML = [...F.a.accounts.values()].sort((a, b) => a.cpt.localeCompare(b.cpt, 'fr', { numeric: true })).map((a) => `<option value="${esc(a.cpt)}">${esc(a.lib)}</option>`).join('');
+      $('auxList').innerHTML = [...F.a.auxs.values()].sort((a, b) => a.cpt.localeCompare(b.cpt, 'fr', { numeric: true })).map((a) => `<option value="${esc(a.cpt)}">${esc(a.lib)}</option>`).join('');
+      resetEcrFilters(); $('gAcc').value = ''; $('gAux').value = ''; $('gD1').value = ''; $('gD2').value = '';
+      $('intro').classList.add('hidden'); $('app').classList.remove('hidden');
+      document.title = `${file.name} · Visualiseur FEC`;
+      show('synth');
+    } catch (e) {
+      alert('Lecture impossible : ' + e.message);
+    } finally { $('busy').classList.add('hidden'); }
+  }
+  $('fileInput').onchange = (e) => { const f = e.target.files[0]; if (f) load(f); e.target.value = ''; };
+  $('drop').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fileInput').click(); } });
+  $('btnOther').onclick = () => $('fileInput').click();
+  ['dragenter', 'dragover'].forEach((ev) => document.addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, (e) => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) $('drop').classList.remove('over'); }));
+  document.addEventListener('drop', (e) => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) load(f); });
+
+  // Accès pour les tests automatisés (aucune donnée exposée hors de la page)
+  window.__fec = { parseFEC, analyse, get F() { return F; } };
+})();
+</script>
+</body>
+</html>
