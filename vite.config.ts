@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -66,6 +67,16 @@ export default defineConfig({
   // passe BASE_PATH ; en local, racine classique.
   base: process.env.BASE_PATH ?? '/',
   plugins: [withoutAi(), react(), tailwindcss(), contentSecurityPolicy()],
+  build: {
+    rollupOptions: {
+      // index.html : lanceur d'outils ; pdf/index.html : l'application LocalPDF.
+      // Les autres outils (public/outils/) sont des pages statiques copiées telles quelles.
+      input: {
+        lanceur: fileURLToPath(new URL('./index.html', import.meta.url)),
+        pdf: fileURLToPath(new URL('./pdf/index.html', import.meta.url)),
+      },
+    },
+  },
   server: {
     // Accès via `tailscale serve` (HTTPS requis pour WebGPU hors localhost)
     allowedHosts: ['.ts.net'],

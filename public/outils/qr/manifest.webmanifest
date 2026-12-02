@@ -1,0 +1,14 @@
+{
+  "name": "Studio QR",
+  "short_name": "Studio QR",
+  "description": "Générateur et lecteur de QR codes, fichiers embarqués hors-ligne.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F5FA",
+  "theme_color": "#4F46E5",
+  "lang": "fr",
+  "icons": [
+    { "src": "img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

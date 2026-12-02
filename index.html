@@ -5,11 +5,138 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#6d5dfc" />
-    <meta name="description" content="Créez, modifiez et analysez vos PDF directement dans votre navigateur. Aucun fichier n’est envoyé sur un serveur." />
-    <title>LocalPDF — vos PDF restent privés</title>
+    <meta name="description" content="Boîte à outils 100 % navigateur : PDF, QR codes, renommage de fichiers. Aucun fichier n’est envoyé sur un serveur." />
+    <title>Boîte à outils</title>
+    <style>
+      :root {
+        --primary: #6d5dfc;
+        --primary-strong: #5848e8;
+        --ink: #1d1b2e;
+        --muted: #6b6880;
+        --bg: #f4f3fb;
+        --panel: #ffffff;
+        --border: #e6e3f3;
+        --tint: #6d5dfc14;
+        --shadow: 0 18px 50px #1d1b2e12, 0 1px 3px #1d1b2e0d;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --primary: #9b8cff;
+          --primary-strong: #b3a8ff;
+          --ink: #ecebf5;
+          --muted: #a19eb8;
+          --bg: #15141f;
+          --panel: #1f1d2c;
+          --border: #2f2c42;
+          --tint: #9b8cff1c;
+          --shadow: 0 22px 64px #00000059;
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 15px/1.5 'Lato', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      h1, h2 { font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; margin: 0; letter-spacing: -0.02em; }
+      main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: clamp(28px, 6vw, 64px) 16px 40px; }
+
+      .hero { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+      .hero img { width: 52px; height: 52px; }
+      .hero h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; }
+      .lead { color: var(--muted); margin: 6px 0 0; max-width: 60ch; }
+      .badge {
+        display: inline-flex; align-items: center; gap: 6px; margin-top: 14px;
+        padding: 5px 12px; border-radius: 999px; background: var(--tint); color: var(--primary);
+        font-size: 13px; font-weight: 600;
+      }
+
+      .grid { display: grid; gap: 18px; margin-top: 36px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+      .tool {
+        position: relative; display: flex; flex-direction: column; gap: 10px;
+        padding: 22px; border-radius: 20px; background: var(--panel); border: 1px solid var(--border);
+        box-shadow: var(--shadow); color: inherit; text-decoration: none;
+        transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+      }
+      .tool:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); }
+      .tool:focus-visible { outline: 3px solid color-mix(in oklab, var(--primary) 52%, transparent); outline-offset: 3px; }
+      .tool.main { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 22px; padding: 28px; }
+      .tool.main .ico { width: 72px; height: 72px; border-radius: 22px; }
+      .tool.main .ico svg { width: 40px; height: 40px; }
+      .tool.main h2 { font-size: 22px; }
+      .ico {
+        flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
+        background: var(--tint); color: var(--primary);
+      }
+      .ico svg { width: 28px; height: 28px; }
+      .tool h2 { font-size: 18px; font-weight: 650; }
+      .tool p { margin: 0; color: var(--muted); font-size: 14px; }
+      .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+      .tags span { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+      .go { margin-left: auto; flex: none; color: var(--primary); font-weight: 600; font-size: 14px; white-space: nowrap; }
+      .tool:not(.main) .go { margin-left: 0; margin-top: auto; padding-top: 6px; }
+
+      footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 16px 28px; }
+
+      @media (max-width: 640px) {
+        .tool.main { flex-direction: column; align-items: flex-start; padding: 22px; }
+        .tool.main .go { margin-left: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) { .tool { transition: none; } .tool:hover { transform: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <main>
+      <div class="hero">
+        <img src="/favicon.svg" alt="" />
+        <div>
+          <h1>Boîte à outils</h1>
+          <p class="lead">Des outils qui tournent entièrement dans votre navigateur. Vos fichiers ne quittent jamais votre poste.</p>
+        </div>
+      </div>
+      <span class="badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        100 % local · sans serveur
+      </span>
+
+      <div class="grid">
+        <a class="tool main" href="pdf/">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+          </span>
+          <div>
+            <h2>LocalPDF</h2>
+            <p>Créer, modifier, fusionner, découper, OCR, extraction de tableaux vers Excel, outils image… L’éditeur PDF complet.</p>
+            <div class="tags"><span>Éditeur</span><span>OCR</span><span>Tableaux → Excel</span><span>Scans</span></div>
+          </div>
+          <span class="go">Ouvrir →</span>
+        </a>
+
+        <a class="tool" href="outils/qr/index.html">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>
+          </span>
+          <h2>Studio QR</h2>
+          <p>Générer et lire des QR codes : liens, Wi-Fi, contacts, virements SEPA, fichiers embarqués hors-ligne.</p>
+          <span class="go">Ouvrir →</span>
+        </a>
+
+        <a class="tool" href="outils/renommer/index.html">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1"/><path d="M3 7v10a2 2 0 0 0 2 2h6"/><path d="M15 21l1-3.5 5-5a1.4 1.4 0 0 1 2 2l-5 5z"/></svg>
+          </span>
+          <h2>Renommer en masse</h2>
+          <p>Raccourcir les noms de tout un dossier par séparateur ou longueur fixe, avec aperçu, export .bat et CSV.</p>
+          <span class="go">Ouvrir →</span>
+        </a>
+      </div>
+    </main>
+    <footer>Tout le traitement se fait sur cet appareil. Seule exception, à votre demande : le raccourcissement de lien de Studio QR (is.gd / v.gd).</footer>
   </body>
 </html>

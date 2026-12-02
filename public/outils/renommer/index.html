@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+<title>Renommer en masse</title>
+<style>
+:root{--primary:#6d5dfc;--primary-strong:#5848e8;--ink:#1d1b2e;--muted:#6b6880;--bg:#f4f3fb;--panel:#fff;--border:#e6e3f3;--tint:#6d5dfc14;--zebra:#faf9fe;--danger:#d63a4a;
+--shadow:0 18px 50px #1d1b2e12,0 1px 3px #1d1b2e0d;--radius:18px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--primary:#9b8cff;--primary-strong:#b3a8ff;--ink:#ecebf5;--muted:#a19eb8;--bg:#15141f;--panel:#1f1d2c;--border:#2f2c42;--tint:#9b8cff1c;--zebra:#24223355;--danger:#ff7b88;--shadow:0 22px 64px #00000059;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 'Lato',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 56px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;margin-bottom:18px}
+.back:hover{color:var(--primary)}
+h1,h2{font-family:'Poppins',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(26px,4vw,32px);font-weight:700;line-height:1.15}
+h2{font-size:17px;font-weight:650;margin:0 0 14px}
+.accent{display:inline-block;color:var(--primary);background:var(--tint);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;margin-bottom:8px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-top:18px;box-shadow:var(--shadow)}
+.row{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+input[type=text],input[type=number],select{font:inherit;padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--ink);min-width:140px}
+input:focus,select:focus{outline:3px solid color-mix(in oklab,var(--primary) 40%,transparent);outline-offset:0;border-color:var(--primary)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:400;font-size:14px;padding-bottom:9px}
+.chk input{accent-color:var(--primary);width:17px;height:17px}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;background:var(--primary);color:#fff}
+button:hover:not(:disabled){background:var(--primary-strong)}
+button.sec{background:transparent;color:var(--primary);border:1.5px solid color-mix(in oklab,var(--primary) 55%,transparent);padding:8.5px 18.5px}
+button.sec:hover:not(:disabled){background:var(--tint)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.tabs{display:inline-flex;gap:4px;margin-bottom:16px;background:var(--bg);padding:4px;border-radius:999px}
+.tab{background:transparent;color:var(--ink);padding:7px 16px}
+.tab:hover:not(:disabled){background:var(--tint)}
+.tab.on,.tab.on:hover:not(:disabled){background:var(--primary);color:#fff}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
+.note{background:var(--bg);border-radius:12px;padding:10px 14px;font-size:13px;margin-top:12px}
+code{font-size:12.5px;background:var(--tint);padding:1px 6px;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--panel);color:var(--muted);text-align:left;padding:9px 12px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;border-bottom:1px solid var(--border)}
+td{padding:7px 12px;border-bottom:1px solid var(--border);word-break:break-all}
+tr:nth-child(even) td{background:var(--zebra)}
+.scroll{max-height:460px;overflow:auto;border-radius:12px;border:1px solid var(--border)}
+.new{font-weight:600;color:var(--primary)}
+.same{color:var(--muted)}
+.bad{color:var(--danger);font-weight:600}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.pill{background:var(--bg);border-radius:999px;padding:4px 14px;font-size:13px;color:var(--muted)}
+.pill b{color:var(--ink);font-size:15px;margin-right:5px}
+#log{font-size:13px;white-space:pre-wrap;max-height:200px;overflow:auto;margin-top:12px}
+.hidden{display:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Boîte à outils</a><br>
+  <span class="accent">100 % local</span>
+  <h1>Renommer des fichiers en masse</h1>
+  <p class="hint">Traitement 100 % local : aucun fichier n'est envoyé sur Internet. L'extension est toujours conservée.</p>
+
+  <div class="card">
+    <h2>1. Choisir les fichiers</h2>
+    <div class="actions" style="margin-top:0">
+      <button id="btnDir">Choisir un dossier…</button>
+      <button id="btnFiles" class="sec">Choisir des fichiers…</button>
+      <input type="file" id="fileInput" multiple class="hidden">
+    </div>
+    <p class="hint" id="srcInfo">Aucun fichier chargé.</p>
+    <div class="note" id="noteMode">
+      <b>Dossier</b> (Chrome / Edge) : le renommage est appliqué directement dans le dossier, après autorisation.<br>
+      <b>Fichiers</b> (tous navigateurs) : aperçu + export d'un script <code>.bat</code> à lancer dans le dossier des fichiers.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Règle de renommage</h2>
+    <div class="tabs">
+      <button class="tab on" data-mode="sep">Par séparateur</button>
+      <button class="tab" data-mode="len">Par longueur fixe</button>
+    </div>
+
+    <div id="paneSep">
+      <div class="row">
+        <div><label for="sep">Séparateur</label><input type="text" id="sep" value="_" style="width:110px"></div>
+        <div><label for="occ">Occurrence</label>
+          <select id="occ"><option value="first">La première</option><option value="last">La dernière</option><option value="nth">La n-ième</option></select></div>
+        <div id="nthBox" class="hidden"><label for="nth">n =</label><input type="number" id="nth" value="2" min="1" style="width:80px"></div>
+        <div><label for="actSep">Action</label>
+          <select id="actSep"><option value="delBefore">Supprimer tout ce qui précède</option><option value="delAfter">Supprimer tout ce qui suit</option></select></div>
+        <label class="chk"><input type="checkbox" id="withSep" checked> Supprimer aussi le séparateur</label>
+      </div>
+      <p class="hint">Ex. <code>485478_0001.pdf</code> → <code>0001.pdf</code> (séparateur supprimé) ou <code>_0001.pdf</code> (séparateur conservé).</p>
+    </div>
+
+    <div id="paneLen" class="hidden">
+      <div class="row">
+        <div><label for="actLen">Action</label>
+          <select id="actLen">
+            <option value="delFirst">Supprimer les N premiers caractères</option>
+            <option value="delLast">Supprimer les N derniers caractères</option>
+            <option value="keepFirst">Garder les N premiers caractères</option>
+            <option value="keepLast">Garder les N derniers caractères</option>
+          </select></div>
+        <div><label for="len">N =</label><input type="number" id="len" value="7" min="0" style="width:90px"></div>
+      </div>
+      <p class="hint">Ex. N = 7, « Supprimer les N premiers » : <code>485478_0001.pdf</code> → <code>0001.pdf</code>.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Aperçu et application</h2>
+    <div class="stats" id="stats"></div>
+    <div class="scroll"><table>
+      <thead><tr><th style="width:42%">Nom actuel</th><th style="width:42%">Nouveau nom</th><th>Statut</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="3" class="same">Chargez des fichiers pour voir l'aperçu.</td></tr></tbody>
+    </table></div>
+    <div class="actions">
+      <button id="btnApply" disabled>Renommer dans le dossier</button>
+      <button id="btnBat" class="sec" disabled>Exporter un script .bat</button>
+      <button id="btnCsv" class="sec" disabled>Exporter la correspondance (CSV)</button>
+    </div>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let mode = 'sep';
+  let dirHandle = null;           // mode dossier
+  let items = [];                 // {name, handle?}
+  let rows = [];                  // résultat calculé
+
+  const FORBIDDEN = /[\\\/:*?"<>|\u0000-\u001f]/;
+
+  function splitName(name){
+    const i = name.lastIndexOf('.');
+    return i > 0 ? {base:name.slice(0,i), ext:name.slice(i)} : {base:name, ext:''};
+  }
+  function findIdx(base, sep, occ, n){
+    if(!sep) return -1;
+    if(occ === 'first') return base.indexOf(sep);
+    if(occ === 'last') return base.lastIndexOf(sep);
+    let pos = -1;
+    for(let k=0;k<n;k++){ pos = base.indexOf(sep, pos+1); if(pos === -1) return -1; }
+    return pos;
+  }
+  function transform(base){
+    if(mode === 'sep'){
+      const sep = $('sep').value, occ = $('occ').value, n = Math.max(1, parseInt($('nth').value)||1);
+      const idx = findIdx(base, sep, occ, n);
+      if(idx === -1) return {res:base, miss:true};
+      const withSep = $('withSep').checked;
+      if($('actSep').value === 'delBefore') return {res: base.slice(idx + (withSep ? sep.length : 0))};
+      return {res: base.slice(0, idx + (withSep ? 0 : sep.length))};
+    }
+    const n = Math.max(0, parseInt($('len').value)||0);
+    switch($('actLen').value){
+      case 'delFirst': return {res: base.slice(n)};
+      case 'delLast':  return {res: n ? base.slice(0, Math.max(0, base.length - n)) : base};
+      case 'keepFirst':return {res: base.slice(0, n)};
+      case 'keepLast': return {res: n ? base.slice(-n) : ''};
+    }
+  }
+
+  function compute(){
+    rows = items.map(it => {
+      const {base, ext} = splitName(it.name);
+      const t = transform(base);
+      const newName = t.res + ext;
+      let status = 'ok';
+      if(t.miss) status = 'miss';
+      else if(newName === it.name) status = 'same';
+      else if(!t.res.trim()) status = 'empty';
+      else if(FORBIDDEN.test(newName) || /[. ]$/.test(t.res)) status = 'invalid';
+      return {old: it.name, neu: newName, status, item: it};
+    });
+    // collisions (insensible à la casse, comme Windows)
+    const count = {};
+    rows.forEach(r => { const f = (r.status==='ok' ? r.neu : r.old).toLowerCase(); count[f] = (count[f]||0)+1; });
+    rows.forEach(r => { if(r.status==='ok' && count[r.neu.toLowerCase()]>1) r.status = 'dup'; });
+    render();
+  }
+
+  const LABEL = {ok:'À renommer', same:'Inchangé', miss:'Séparateur absent', empty:'Nom vide', invalid:'Nom invalide', dup:'Doublon / existe déjà'};
+  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  function render(){
+    const tb = $('tbody');
+    if(!rows.length){ tb.innerHTML = '<tr><td colspan="3" class="same">Chargez des fichiers pour voir l\'aperçu.</td></tr>'; $('stats').innerHTML=''; setBtns(); return; }
+    tb.innerHTML = rows.map(r => {
+      const cls = r.status==='ok' ? 'new' : (r.status==='same'||r.status==='miss') ? 'same' : 'bad';
+      return `<tr><td>${esc(r.old)}</td><td class="${cls}">${r.status==='ok'||r.status==='dup'||r.status==='invalid'||r.status==='empty' ? esc(r.neu) : '—'}</td><td class="${r.status==='ok'?'':cls}">${LABEL[r.status]}</td></tr>`;
+    }).join('');
+    const c = s => rows.filter(r => r.status===s).length;
+    const err = c('empty')+c('invalid')+c('dup');
+    $('stats').innerHTML =
+      `<span class="pill"><b>${rows.length}</b>fichiers</span><span class="pill"><b>${c('ok')}</b>à renommer</span>` +
+      `<span class="pill"><b>${c('same')+c('miss')}</b>inchangés</span><span class="pill"><b>${err}</b>en erreur</span>`;
+    setBtns();
+  }
+  function setBtns(){
+    const ok = rows.filter(r => r.status==='ok').length;
+    $('btnApply').disabled = !(dirHandle && ok);
+    $('btnBat').disabled = !ok;
+    $('btnCsv').disabled = !rows.length;
+  }
+
+  // ---------- chargement ----------
+  $('btnDir').onclick = async () => {
+    if(!window.showDirectoryPicker){ alert("Ce navigateur ne permet pas de renommer directement dans un dossier. Utilisez Chrome ou Edge, ou « Choisir des fichiers » pour exporter un script .bat."); return; }
+    try{
+      dirHandle = await window.showDirectoryPicker({mode:'readwrite'});
+      items = [];
+      for await (const [name, h] of dirHandle.entries()){ if(h.kind==='file') items.push({name, handle:h}); }
+      items.sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));
+      $('srcInfo').textContent = `Dossier « ${dirHandle.name} » : ${items.length} fichier(s) (sous-dossiers ignorés).`;
+      $('log').textContent = '';
+      compute();
+    }catch(e){ if(e.name!=='AbortError') alert('Erreur : '+e.message); }
+  };
+  $('btnFiles').onclick = () => $('fileInput').click();
+  $('fileInput').onchange = e => {
+    dirHandle = null;
+    items = [...e.target.files].map(f => ({name:f.name}));
+    items.sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));
+    $('srcInfo').textContent = `${items.length} fichier(s) sélectionné(s) — mode aperçu / export de script.`;
+    $('log').textContent = '';
+    compute();
+  };
+
+  // ---------- paramètres ----------
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x===b));
+    $('paneSep').classList.toggle('hidden', mode!=='sep');
+    $('paneLen').classList.toggle('hidden', mode!=='len');
+    compute();
+  });
+  $('occ').onchange = () => { $('nthBox').classList.toggle('hidden', $('occ').value!=='nth'); compute(); };
+  ['sep','nth','actSep','withSep','actLen','len'].forEach(id => { $(id).addEventListener('input', compute); $(id).addEventListener('change', compute); });
+
+  // ---------- application directe ----------
+  async function renameOne(r){
+    const h = r.item.handle;
+    if(typeof h.move === 'function'){
+      try{ await h.move(r.neu); return; }catch(e){ /* repli ci-dessous */ }
+    }
+    const file = await h.getFile();
+    const nh = await dirHandle.getFileHandle(r.neu, {create:true});
+    const w = await nh.createWritable();
+    await w.write(file); await w.close();
+    await dirHandle.removeEntry(r.old);
+  }
+  $('btnApply').onclick = async () => {
+    const todo = rows.filter(r => r.status==='ok');
+    if(!confirm(`Renommer ${todo.length} fichier(s) dans « ${dirHandle.name} » ?\nL'opération ne peut pas être annulée automatiquement (exportez d'abord la correspondance CSV si besoin).`)) return;
+    $('btnApply').disabled = true;
+    let ok = 0, ko = 0; const log = [];
+    for(const r of todo){
+      try{ await renameOne(r); ok++; log.push(`✔ ${r.old} → ${r.neu}`); }
+      catch(e){ ko++; log.push(`✘ ${r.old} : ${e.message}`); }
+    }
+    $('log').textContent = `${ok} renommé(s), ${ko} erreur(s).\n` + log.join('\n');
+    // recharge la liste
+    items = [];
+    for await (const [name, h] of dirHandle.entries()){ if(h.kind==='file') items.push({name, handle:h}); }
+    items.sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));
+    compute();
+  };
+
+  // ---------- exports ----------
+  function download(name, text, type){
+    const blob = new Blob([text], {type});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  }
+  $('btnBat').onclick = () => {
+    const lines = ['@echo off','chcp 65001 >nul','REM Placez ce script dans le dossier des fichiers puis double-cliquez.'];
+    rows.filter(r=>r.status==='ok').forEach(r => lines.push(`ren "${r.old.replace(/%/g,'%%')}" "${r.neu.replace(/%/g,'%%')}"`));
+    lines.push('echo Termine.','pause');
+    download('renommer.bat', lines.join('\r\n') + '\r\n', 'text/plain;charset=utf-8');
+  };
+  $('btnCsv').onclick = () => {
+    const q = s => '"' + s.replace(/"/g,'""') + '"';
+    const csv = ['Nom actuel;Nouveau nom;Statut', ...rows.map(r => [q(r.old), q(r.status==='ok'?r.neu:r.old), q(LABEL[r.status])].join(';'))].join('\r\n');
+    download('correspondance-renommage.csv', '﻿' + csv, 'text/csv;charset=utf-8');
+  };
+
+  if(!window.showDirectoryPicker) $('btnDir').title = 'Non disponible dans ce navigateur (utiliser Chrome ou Edge)';
+})();
+</script>
+</body>
+</html>

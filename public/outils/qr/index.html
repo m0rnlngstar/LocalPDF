@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Studio QR</title>
+  <meta name="description" content="Générateur de QR codes 100 % navigateur : liens, Wi-Fi, contacts, virements SEPA, fichiers hors-ligne embarqués dans le QR.">
+  <meta name="theme-color" content="#4F46E5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="../../" title="Retour à la boîte à outils" aria-label="Retour à la boîte à outils" style="color:var(--cp-grey);text-decoration:none;font-size:20px;font-weight:600;line-height:1">←</a>
+    <img class="logo" src="img/icon.svg" alt="">
+    <div class="brand">
+      <h1>Studio QR</h1>
+      <span class="script">tout tient dans le code</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="create" role="tab">Créer</button>
+      <button class="tab" data-view="scan" role="tab">Scanner / Recevoir</button>
+    </nav>
+    <span id="net" class="net" title="État de la connexion"></span>
+  </header>
+
+  <!-- ================= CRÉER ================= -->
+  <main id="view-create" class="view grid">
+    <section class="card c-content">
+      <h2><span class="num">1</span> Contenu</h2>
+      <div id="type-chips" class="chips" role="tablist" aria-label="Type de contenu"></div>
+      <p id="type-note" class="note" hidden></p>
+      <form id="fields" class="fields" autocomplete="off" onsubmit="return false"></form>
+      <div id="type-warn" class="warn" hidden></div>
+
+      <!-- Outils lien intelligent -->
+      <div id="smart-url" class="smart" hidden>
+        <div class="smart-row">
+          <button type="button" class="btn ghost sm" id="btn-clean">🧹 Retirer le pistage</button>
+          <select id="short-svc" class="sm" aria-label="Service de raccourcissement">
+            <option value="is.gd">is.gd</option>
+            <option value="v.gd">v.gd</option>
+          </select>
+          <button type="button" class="btn sm" id="btn-short">✂️ Raccourcir</button>
+          <label class="check sm"><input type="checkbox" id="auto-short"> auto si &gt; 80 car.</label>
+        </div>
+        <p id="smart-info" class="hint"></p>
+        <p class="hint muted">Le raccourcissement envoie le lien au service choisi (is.gd / v.gd). Le nettoyage reste local.</p>
+      </div>
+
+      <!-- Mini-app HTML -->
+      <div id="app-panel" hidden>
+        <p class="note">Une page HTML autonome (HTML + CSS + JS dans un seul fichier) est compressée dans le QR. Au scan, elle s'exécute directement, sans réseau, dans un bac à sable isolé.</p>
+        <div class="fields">
+          <label class="fld">Modèle
+            <select id="app-tpl"></select>
+          </label>
+          <label class="fld">Nom du fichier
+            <input type="text" id="app-name" value="simulateur-carburant">
+          </label>
+          <label class="fld full">Code HTML
+            <textarea id="app-code" rows="14" spellcheck="false" class="code"></textarea>
+          </label>
+        </div>
+        <div class="row-btns">
+          <button type="button" class="btn ghost sm" id="app-run">▶ Tester ici</button>
+          <label class="btn ghost sm">📂 Importer un .html<input type="file" id="app-file" accept=".html,.htm,text/html" hidden></label>
+          <span id="app-size" class="hint"></span>
+        </div>
+        <iframe id="app-preview" class="app-frame" sandbox="allow-scripts allow-forms allow-modals" title="Aperçu de la mini-app" hidden></iframe>
+      </div>
+
+      <!-- Fichier hors-ligne -->
+      <div id="file-panel" hidden>
+        <label id="drop" class="drop" tabindex="0">
+          <input type="file" id="file-input" multiple hidden>
+          <span class="drop-ico">📦</span>
+          <strong>Déposez un ou plusieurs fichiers</strong>
+          <span class="muted">ou cliquez pour parcourir — plusieurs fichiers sont regroupés en ZIP</span>
+        </label>
+
+        <div class="fields">
+          <label class="fld full">Mode d'intégration
+            <select id="f-mode">
+              <option value="link">Lien autonome — le fichier est DANS le QR, ouvert par l'appli (hors-ligne)</option>
+              <option value="text">Texte brut — fichiers texte, lisible par n'importe quel scanner</option>
+              <option value="raw">Octets bruts — pour applis de scan avancées</option>
+            </select>
+          </label>
+          <label class="fld">Encodage du lien
+            <select id="f-enc">
+              <option value="compact">Compact — segments mixtes (+29 % de capacité)</option>
+              <option value="compat">Compatible — base64 classique</option>
+            </select>
+          </label>
+          <label class="fld">Si trop gros pour 1 QR
+            <select id="f-overflow">
+              <option value="seq">Découper en séquence de QR</option>
+              <option value="shrink">Réduire davantage (images)</option>
+            </select>
+          </label>
+          <label class="fld full">Densité maximale d'un QR
+            <select id="f-maxv">
+              <option value="40">Maximale — version 40 (≈ 2,9 Ko, imprimer grand)</option>
+              <option value="30">Élevée — version 30 (≈ 1,6 Ko)</option>
+              <option value="22">Confortable — version 22 (≈ 0,9 Ko, lecture rapide)</option>
+              <option value="15">Facile — version 15 (≈ 0,4 Ko, tous téléphones)</option>
+            </select>
+          </label>
+          <label class="fld full">URL de l'appli réceptrice
+            <input type="url" id="f-base" placeholder="https://votre-domaine.fr/">
+            <span class="hint">Le QR pointe ici ; le contenu reste dans le fragment « # » et n'est jamais envoyé au serveur.</span>
+          </label>
+        </div>
+
+        <details class="sub" open>
+          <summary>Optimisation du poids</summary>
+          <div class="fields">
+            <label class="check"><input type="checkbox" id="f-deflate" checked> Compression Deflate niv. 9 (si gain)</label>
+            <label class="check"><input type="checkbox" id="f-minify" checked> Minifier JSON / SVG / CSV / texte</label>
+            <label class="check"><input type="checkbox" id="f-img" checked> Ré-encoder les images (WebP)</label>
+            <label class="check"><input type="checkbox" id="f-gray"> Images en niveaux de gris</label>
+            <label class="fld"><span>Qualité image <output id="o-quality">auto</output></span>
+              <input type="range" id="f-quality" min="0" max="95" step="5" value="0">
+            </label>
+            <label class="fld">Largeur max (px)
+              <input type="number" id="f-maxw" min="16" max="4096" value="1024">
+            </label>
+            <label class="fld">Taille des fragments (séquence)
+              <select id="f-chunk">
+                <option value="250">Petits — scan très facile</option>
+                <option value="500" selected>Moyens — équilibré</option>
+                <option value="1000">Grands — moins de QR</option>
+              </select>
+            </label>
+          </div>
+        </details>
+
+        <div id="file-stats" class="stats" hidden></div>
+      </div>
+    </section>
+
+    <section class="card c-style">
+      <h2><span class="num">2</span> Style</h2>
+      <div class="presets" id="presets"></div>
+
+      <details class="sub" open>
+        <summary>Modules</summary>
+        <div class="fields">
+          <label class="fld">Forme des points
+            <select data-k="dotsType">
+              <option value="square">Carré</option>
+              <option value="rounded">Arrondi</option>
+              <option value="extra-rounded">Très arrondi</option>
+              <option value="dots">Points</option>
+              <option value="classy">Élégant</option>
+              <option value="classy-rounded">Élégant arrondi</option>
+            </select>
+          </label>
+          <label class="fld">Remplissage
+            <select data-k="dotsFill">
+              <option value="solid">Uni</option>
+              <option value="linear">Dégradé linéaire</option>
+              <option value="radial">Dégradé radial</option>
+            </select>
+          </label>
+          <label class="fld color">Couleur 1 <input type="color" data-k="dotsC1"></label>
+          <label class="fld color grad-only" data-grad="dots">Couleur 2 <input type="color" data-k="dotsC2"></label>
+          <label class="fld grad-only" data-grad="dots"><span>Angle <output data-o="dotsRot"></output>°</span>
+            <input type="range" min="0" max="360" step="5" data-k="dotsRot">
+          </label>
+        </div>
+      </details>
+
+      <details class="sub">
+        <summary>Yeux (coins)</summary>
+        <div class="fields">
+          <label class="fld">Cadre extérieur
+            <select data-k="csType">
+              <option value="">Comme les modules</option>
+              <option value="square">Carré</option>
+              <option value="extra-rounded">Arrondi</option>
+              <option value="dot">Cercle</option>
+            </select>
+          </label>
+          <label class="fld color">Couleur cadre <input type="color" data-k="csColor"></label>
+          <label class="fld">Point central
+            <select data-k="cdType">
+              <option value="">Comme les modules</option>
+              <option value="square">Carré</option>
+              <option value="dot">Rond</option>
+            </select>
+          </label>
+          <label class="fld color">Couleur point <input type="color" data-k="cdColor"></label>
+          <label class="check full"><input type="checkbox" data-k="cornersFollow"> Utiliser les couleurs/dégradé des modules</label>
+        </div>
+      </details>
+
+      <details class="sub">
+        <summary>Fond &amp; forme</summary>
+        <div class="fields">
+          <label class="fld">Forme du QR
+            <select data-k="shape">
+              <option value="square">Carré</option>
+              <option value="circle">Cercle</option>
+            </select>
+          </label>
+          <label class="fld">Remplissage fond
+            <select data-k="bgFill">
+              <option value="solid">Uni</option>
+              <option value="linear">Dégradé linéaire</option>
+              <option value="radial">Dégradé radial</option>
+              <option value="none">Transparent</option>
+            </select>
+          </label>
+          <label class="fld color">Couleur 1 <input type="color" data-k="bgC1"></label>
+          <label class="fld color grad-only" data-grad="bg">Couleur 2 <input type="color" data-k="bgC2"></label>
+          <label class="fld"><span>Arrondi du fond <output data-o="bgRound"></output></span>
+            <input type="range" min="0" max="1" step="0.05" data-k="bgRound">
+          </label>
+          <label class="fld"><span>Marge (zone calme) <output data-o="margin"></output> px</span>
+            <input type="range" min="0" max="60" step="2" data-k="margin">
+          </label>
+        </div>
+      </details>
+
+      <details class="sub">
+        <summary>Logo central</summary>
+        <div class="fields">
+          <div class="fld full logo-row">
+            <label class="btn ghost sm">🖼️ Choisir une image<input type="file" id="logo-input" accept="image/*" hidden></label>
+            <button type="button" class="btn ghost sm" id="logo-clear">Retirer</button>
+            <img id="logo-thumb" alt="" hidden>
+          </div>
+          <label class="fld"><span>Taille <output data-o="logoSize"></output></span>
+            <input type="range" min="0.1" max="0.5" step="0.02" data-k="logoSize">
+          </label>
+          <label class="fld"><span>Marge logo <output data-o="logoMargin"></output> px</span>
+            <input type="range" min="0" max="20" step="1" data-k="logoMargin">
+          </label>
+          <label class="check full"><input type="checkbox" data-k="logoHideDots"> Masquer les modules sous le logo</label>
+          <p class="hint full">Astuce : avec un logo, passez la correction d'erreur à H (30 %).</p>
+        </div>
+      </details>
+
+      <details class="sub">
+        <summary>Cadre &amp; appel à l'action</summary>
+        <div class="fields">
+          <label class="fld">Cadre
+            <select data-k="frame">
+              <option value="none">Aucun</option>
+              <option value="bottom">Bandeau bas</option>
+              <option value="top">Bandeau haut</option>
+              <option value="border">Contour + texte</option>
+            </select>
+          </label>
+          <label class="fld">Texte <input type="text" data-k="frameText" maxlength="40"></label>
+          <label class="fld color">Couleur cadre <input type="color" data-k="frameColor"></label>
+          <label class="fld color">Couleur texte <input type="color" data-k="frameTextColor"></label>
+        </div>
+      </details>
+
+      <details class="sub">
+        <summary>Technique</summary>
+        <div class="fields">
+          <label class="fld">Correction d'erreur
+            <select data-k="ecc">
+              <option value="L">L — 7 % (capacité max)</option>
+              <option value="M">M — 15 %</option>
+              <option value="Q">Q — 25 %</option>
+              <option value="H">H — 30 % (logo)</option>
+            </select>
+          </label>
+          <label class="fld">Version forcée
+            <select data-k="version" id="sel-version"><option value="0">Auto</option></select>
+          </label>
+        </div>
+      </details>
+
+      <div class="row-btns">
+        <button type="button" class="btn ghost sm" id="style-save">💾 Mémoriser ce style</button>
+        <button type="button" class="btn ghost sm" id="style-reset">↺ Réinitialiser</button>
+      </div>
+    </section>
+
+    <aside class="card c-preview">
+      <h2><span class="num">3</span> Aperçu</h2>
+      <div class="stage">
+        <div id="frame" class="frame">
+          <div id="cap-top" class="cap" hidden></div>
+          <div id="qr" class="qr"></div>
+          <div id="cap-bottom" class="cap" hidden></div>
+        </div>
+        <div id="empty" class="empty">Saisissez un contenu…</div>
+      </div>
+
+      <div id="seq-ctl" class="seq" hidden>
+        <button class="btn ghost sm" id="seq-prev" aria-label="Précédent">◀</button>
+        <button class="btn sm" id="seq-play">⏸ Pause</button>
+        <button class="btn ghost sm" id="seq-next" aria-label="Suivant">▶</button>
+        <span id="seq-pos" class="pill"></span>
+        <label class="fld inline">Vitesse <input type="range" id="seq-fps" min="1" max="8" value="3"> <output id="o-fps">3</output>/s</label>
+      </div>
+
+      <div class="gauge"><div id="gauge-bar"></div></div>
+      <div id="metrics" class="metrics"></div>
+      <ul id="warnings" class="warnings"></ul>
+
+      <div class="export">
+        <div class="fields">
+          <label class="fld">Format
+            <select id="ex-fmt">
+              <option value="png">PNG</option>
+              <option value="svg">SVG (vectoriel)</option>
+              <option value="jpeg">JPEG</option>
+              <option value="webp">WebP</option>
+            </select>
+          </label>
+          <label class="fld">Taille (px)
+            <select id="ex-size">
+              <option>512</option><option selected>1024</option><option>2048</option><option>4096</option>
+            </select>
+          </label>
+        </div>
+        <div class="row-btns">
+          <button class="btn" id="btn-dl">⬇ Télécharger</button>
+          <button class="btn ghost" id="btn-copy">📋 Copier</button>
+          <button class="btn ghost" id="btn-print">🖨 Imprimer</button>
+        </div>
+        <div class="row-btns" id="seq-export" hidden>
+          <button class="btn ghost" id="btn-zip">🗜 Tous les QR (ZIP)</button>
+          <button class="btn ghost" id="btn-sheet">🧾 Planche à imprimer</button>
+        </div>
+        <details class="sub raw">
+          <summary>Contenu encodé</summary>
+          <textarea id="raw" rows="4" readonly></textarea>
+        </details>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ================= SCANNER ================= -->
+  <main id="view-scan" class="view" hidden>
+    <section class="card scan-card">
+      <h2>Scanner &amp; recevoir</h2>
+      <p class="muted">Décode n'importe quel QR, reconstitue les fichiers embarqués et assemble les séquences — entièrement hors-ligne.</p>
+      <div class="video-wrap">
+        <video id="video" playsinline muted></video>
+        <div class="viewfinder"></div>
+        <div id="scan-flash" class="flash"></div>
+      </div>
+      <div class="row-btns">
+        <button class="btn" id="scan-start">📷 Démarrer la caméra</button>
+        <button class="btn ghost" id="scan-stop" hidden>■ Arrêter</button>
+        <select id="cam-select" hidden aria-label="Caméra"></select>
+        <label class="btn ghost">🖼️ Décoder une image<input type="file" id="scan-file" accept="image/*" hidden></label>
+      </div>
+      <div id="seq-progress"></div>
+      <div id="scan-results" class="results"></div>
+    </section>
+  </main>
+
+  <!-- ================= RÉCEPTION ================= -->
+  <div id="receive" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rcv-title">
+    <div class="modal-card">
+      <button class="close" id="rcv-close" aria-label="Fermer">✕</button>
+      <h2 id="rcv-title">Fichier reçu</h2>
+      <p class="script">sans internet, directement depuis le QR</p>
+      <div id="rcv-body"></div>
+    </div>
+  </div>
+
+  <!-- Exécution d'une mini-app reçue -->
+  <div id="runner" class="runner" hidden>
+    <div class="runner-bar">
+      <b id="runner-name"></b>
+      <span class="hint">exécutée hors-ligne dans un bac à sable</span>
+      <button class="btn sm ghost" id="runner-save">⬇ Enregistrer</button>
+      <button class="btn sm" id="runner-close">✕ Fermer</button>
+    </div>
+    <iframe id="runner-frame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads" title="Mini-app"></iframe>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="print-area" aria-hidden="true"></div>
+
+  <footer class="foot">
+    <span><b class="bebas">Studio QR</b></span>
+    <span class="muted">100 % navigateur · aucune donnée stockée côté serveur · installable et utilisable hors-ligne</span>
+  </footer>
+
+  <script src="vendor/qr-code-styling.js"></script>
+  <script src="vendor/fflate.js"></script>
+  <script src="vendor/jsQR.js"></script>
+  <script src="js/codec.js"></script>
+  <script src="js/payloads.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/scan.js"></script>
+</body>
+</html>
