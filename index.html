@@ -88,6 +88,9 @@
         .tool.main { flex-direction: column; align-items: flex-start; padding: 22px; }
         .tool.main .go { margin-left: 0; }
       }
+      :root{--fb-bg:var(--panel);--fb-ink:var(--ink);--fb-border:var(--border);--fb-accent:var(--primary)}.fb-fab{position:fixed;right:16px;bottom:16px;z-index:30;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;background:var(--fb-bg,#fff);color:var(--fb-ink,#1d1b2e);border:1px solid var(--fb-border,#e6e3f3);box-shadow:0 10px 30px #1d1b2e1f;font:600 13px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}.fb-fab:hover{color:var(--fb-accent,#6d5dfc);border-color:var(--fb-accent,#6d5dfc)}@media print{.fb-fab{display:none}}body{padding-bottom:64px}
+      footer a { color: var(--primary); font-weight: 600; text-decoration: none; }
+      footer a:hover { text-decoration: underline; }
       @media (prefers-reduced-motion: reduce) { .tool { transition: none; } .tool:hover { transform: none; } }
     </style>
   </head>
@@ -146,6 +149,8 @@
         </a>
       </div>
     </main>
-    <footer>Tout le traitement se fait sur cet appareil. Seule exception, à votre demande : le raccourcissement de lien de Studio QR (is.gd / v.gd).</footer>
+    <footer>Tout le traitement se fait sur cet appareil. Seule exception, à votre demande : le raccourcissement de lien de Studio QR (is.gd / v.gd).<br>Une idée d’outil, une amélioration, un bug ? <a href="mailto:h.dupuis@co-pilotes.com?subject=Bo%C3%AEte%20%C3%A0%20outils%20%E2%80%93%20Menu%20principal%20%3A%20id%C3%A9e%20ou%20bug&amp;body=Bonjour%2C%0A%0AType%20%3A%20id%C3%A9e%20/%20bug%20%28rayer%20la%20mention%20inutile%29%0A%0ADescription%20%3A%0A%0A%0APour%20un%20bug%2C%20ce%20que%20je%20faisais%20juste%20avant%20%3A%0A1.%20%0A2.%20%0A%0A%28Ajoutez%20une%20capture%20d%E2%80%99%C3%A9cran%20si%20possible.%20%C3%89vitez%20de%20joindre%20un%20document%20client.%29">Écrivez-nous</a>.</footer>
+    <a class="fb-fab" href="mailto:h.dupuis@co-pilotes.com?subject=Bo%C3%AEte%20%C3%A0%20outils%20%E2%80%93%20Menu%20principal%20%3A%20id%C3%A9e%20ou%20bug&amp;body=Bonjour%2C%0A%0AType%20%3A%20id%C3%A9e%20/%20bug%20%28rayer%20la%20mention%20inutile%29%0A%0ADescription%20%3A%0A%0A%0APour%20un%20bug%2C%20ce%20que%20je%20faisais%20juste%20avant%20%3A%0A1.%20%0A2.%20%0A%0A%28Ajoutez%20une%20capture%20d%E2%80%99%C3%A9cran%20si%20possible.%20%C3%89vitez%20de%20joindre%20un%20document%20client.%29" title="Proposer une idée ou signaler un bug (h.dupuis@co-pilotes.com)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M12 14h.01"/></svg><span>Une idée ? Un bug ?</span></a>
+
   </body>
 </html>

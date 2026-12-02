@@ -31,6 +31,8 @@ b, strong { font-weight: 600; }
 .bebas { font-weight: 800; color: var(--cp-primary); }
 h1, h2 { font-family: var(--cp-font-sub); font-weight: 800; color: var(--cp-ink); letter-spacing: -.02em; margin: 0; }
 
+:root{--fb-bg:var(--cp-white);--fb-ink:var(--cp-ink);--fb-border:var(--cp-grey-l);--fb-accent:var(--cp-primary)}
+.fb-fab{position:fixed;right:16px;bottom:16px;z-index:30;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;background:var(--fb-bg,#fff);color:var(--fb-ink,#1d1b2e);border:1px solid var(--fb-border,#e6e3f3);box-shadow:0 10px 30px #1d1b2e1f;font:600 13px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}.fb-fab:hover{color:var(--fb-accent,#6d5dfc);border-color:var(--fb-accent,#6d5dfc)}@media print{.fb-fab{display:none}}body{padding-bottom:64px}
 /* ---------- En-tête ---------- */
 .home-link{display:inline-flex;align-items:center;gap:6px;flex:none;height:32px;padding:0 12px 0 9px;border-radius:999px;font:600 13px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--primary);background:color-mix(in oklab,var(--primary) 10%,transparent);text-decoration:none;white-space:nowrap}.home-link:hover{background:color-mix(in oklab,var(--primary) 18%,transparent)}@media (max-width:520px){.home-link span{display:none}.home-link{padding:0 9px}}
 .topbar {

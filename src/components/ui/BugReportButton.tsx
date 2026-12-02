@@ -6,14 +6,16 @@ const BUG_EMAIL = 'h.dupuis@co-pilotes.com'
  * navigateur, pour aider à reproduire le problème.
  */
 function bugMailto(): string {
-  const subject = 'LocalPDF – signalement de bug'
+  const subject = 'Boîte à outils – LocalPDF : idée ou bug'
   const body = [
     'Bonjour,',
     '',
-    'Ce qui ne fonctionne pas :',
+    'Type : idée / bug (rayer la mention inutile)',
+    '',
+    'Description :',
     '',
     '',
-    'Ce que je faisais juste avant (étapes) :',
+    'Pour un bug, ce que je faisais juste avant (étapes) :',
     '1. ',
     '2. ',
     '',
@@ -35,7 +37,7 @@ export function BugReportButton() {
     <a
       href="#"
       className="bug-fab"
-      title={`Signaler un problème à ${BUG_EMAIL}`}
+      title={`Proposer une idée ou signaler un bug (${BUG_EMAIL})`}
       // Lien construit au clic : navigateur et adresse à jour
       onClick={(e) => {
         e.preventDefault()
@@ -47,7 +49,7 @@ export function BugReportButton() {
         <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6ZM12 20v-9" />
         <path d="M6.5 13H3M21 13h-3.5M6 17l-2.5 2M18 17l2.5 2M6 9 3.5 7M18 9l2.5-2" />
       </svg>
-      <span>Un problème ? Un bug ?</span>
+      <span>Une idée ? Un bug ?</span>
     </a>
   )
 }

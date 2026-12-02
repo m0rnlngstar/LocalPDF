@@ -1,6 +1,6 @@
 /* Service worker : met l'appli en cache pour fonctionner sans réseau.
  * Les données des QR sont dans le fragment (#…) et ne sont jamais transmises. */
-const CACHE = 'studio-qr-v3';
+const CACHE = 'studio-qr-v4';
 const ASSETS = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/codec.js', 'js/payloads.js', 'js/templates.js', 'js/app.js', 'js/scan.js',
