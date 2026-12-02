@@ -1,18 +1,19 @@
 /* Studio QR — design neutre, polices système (aucun fichier à charger, idéal hors-ligne) */
 
 :root {
-  --cp-primary: #4F46E5;
-  --cp-secondary: #3730A3;
-  --cp-ink: #0F172A;
-  --cp-bg: #F4F5FA;
+  --cp-primary: #6d5dfc;
+  --cp-secondary: #5848e8;
+  --cp-ink: #1d1b2e;
+  --cp-bg: #f4f3fb;
   --cp-white: #FFF;
-  --cp-grey: #94A3B8;
-  --cp-grey-l: #E2E8F0;
-  --cp-tint: #4F46E512;
+  --cp-grey: #8f8ba6;
+  --cp-grey-l: #e6e3f3;
+  --cp-tint: #6d5dfc14;
+  --primary: var(--cp-primary);
   --cp-font-sub: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --cp-font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --cp-radius: 16px;
-  --shadow: 0 8px 28px #0F172A0f, 0 1px 3px #0F172A0d;
+  --shadow: 0 18px 50px #1d1b2e12, 0 1px 3px #1d1b2e0d;
 }
 
 * { box-sizing: border-box; }
@@ -31,6 +32,7 @@ b, strong { font-weight: 600; }
 h1, h2 { font-family: var(--cp-font-sub); font-weight: 800; color: var(--cp-ink); letter-spacing: -.02em; margin: 0; }
 
 /* ---------- En-tête ---------- */
+.home-link{display:inline-flex;align-items:center;gap:6px;flex:none;height:32px;padding:0 12px 0 9px;border-radius:999px;font:600 13px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--primary);background:color-mix(in oklab,var(--primary) 10%,transparent);text-decoration:none;white-space:nowrap}.home-link:hover{background:color-mix(in oklab,var(--primary) 18%,transparent)}@media (max-width:520px){.home-link span{display:none}.home-link{padding:0 9px}}
 .topbar {
   display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
   padding: 14px clamp(16px, 3vw, 32px); background: var(--cp-white);

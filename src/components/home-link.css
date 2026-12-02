@@ -1,0 +1,19 @@
+/* Pastille « Menu principal », identique dans tous les outils (voir public/outils/) */
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 2rem;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--app-primary);
+  background: color-mix(in oklab, var(--app-primary) 10%, transparent);
+}
+.home-link:hover { background: color-mix(in oklab, var(--app-primary) 18%, transparent); }
+.home-link.is-compact { gap: 2px; padding: 0 8px 0 5px; }

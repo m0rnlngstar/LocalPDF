@@ -3,6 +3,7 @@ import { MODULES, useAppStore, type ModuleId } from '../store/appStore'
 import { ModuleIcon } from './ui/ModuleIcon'
 import { IconFileText } from '../studio/ui/icons'
 import { preloadModule } from '../modules/registry'
+import { HomeLink } from './HomeLink'
 
 /**
  * Panneau latéral gauche : retour à l'éditeur et outils avancés. Affiché par
@@ -31,9 +32,12 @@ export function SidebarReopen() {
   const setOpen = useAppStore((s) => s.setSidebarOpen)
   if (open) return null
   return (
-    <button className="app-rail-reopen" title="Afficher le panneau des outils" onClick={() => setOpen(true)}>
-      <IconPanelOpen /> <span>Outils</span>
-    </button>
+    <>
+      <HomeLink compact />
+      <button className="app-rail-reopen" title="Afficher le panneau des outils" onClick={() => setOpen(true)}>
+        <IconPanelOpen /> <span>Outils</span>
+      </button>
+    </>
   )
 }
 
@@ -78,7 +82,7 @@ export function AppSidebar() {
   return (
     <aside className="app-rail" aria-label="Outils">
       <div className="app-rail-head">
-        <span>Outils</span>
+        <HomeLink />
         <button className="app-rail-toggle" title="Masquer le panneau" aria-label="Masquer le panneau" onClick={() => setOpen(false)}>
           <IconPanelClose />
         </button>

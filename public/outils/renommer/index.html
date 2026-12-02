@@ -3,296 +3,572 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<!-- Aucune connexion réseau possible : tout reste sur le poste -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#6d5dfc">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <title>Renommer en masse</title>
 <style>
-:root{--primary:#6d5dfc;--primary-strong:#5848e8;--ink:#1d1b2e;--muted:#6b6880;--bg:#f4f3fb;--panel:#fff;--border:#e6e3f3;--tint:#6d5dfc14;--zebra:#faf9fe;--danger:#d63a4a;
+:root{--primary:#6d5dfc;--primary-strong:#5848e8;--ink:#1d1b2e;--muted:#6b6880;--bg:#f4f3fb;--panel:#fff;--border:#e6e3f3;--tint:#6d5dfc14;--zebra:#faf9fe;--danger:#d63a4a;--ok:#1f9d6b;
 --shadow:0 18px 50px #1d1b2e12,0 1px 3px #1d1b2e0d;--radius:18px;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--primary:#9b8cff;--primary-strong:#b3a8ff;--ink:#ecebf5;--muted:#a19eb8;--bg:#15141f;--panel:#1f1d2c;--border:#2f2c42;--tint:#9b8cff1c;--zebra:#24223355;--danger:#ff7b88;--shadow:0 22px 64px #00000059;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root{--primary:#9b8cff;--primary-strong:#b3a8ff;--ink:#ecebf5;--muted:#a19eb8;--bg:#15141f;--panel:#1f1d2c;--border:#2f2c42;--tint:#9b8cff1c;--zebra:#24223355;--danger:#ff7b88;--ok:#4cd6a0;--shadow:0 22px 64px #00000059;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 'Lato',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 56px}
-.back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;margin-bottom:18px}
-.back:hover{color:var(--primary)}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border)}
+.app-ico{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--tint);color:var(--primary);flex:none}
+.app-name{font:700 17px/1.2 'Poppins',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.02em}
+.private{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.home-link{display:inline-flex;align-items:center;gap:6px;flex:none;height:32px;padding:0 12px 0 9px;border-radius:999px;font:600 13px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--primary);background:color-mix(in oklab,var(--primary) 10%,transparent);text-decoration:none;white-space:nowrap}
+.home-link:hover{background:color-mix(in oklab,var(--primary) 18%,transparent)}
+@media (max-width:520px){.private{display:none}.home-link span{display:none}.home-link{padding:0 9px}}
+
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 56px}
 h1,h2{font-family:'Poppins',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-.02em;margin:0}
-h1{font-size:clamp(26px,4vw,32px);font-weight:700;line-height:1.15}
-h2{font-size:17px;font-weight:650;margin:0 0 14px}
-.accent{display:inline-block;color:var(--primary);background:var(--tint);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;margin-bottom:8px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-top:18px;box-shadow:var(--shadow)}
-.row{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end}
-label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
-input[type=text],input[type=number],select{font:inherit;padding:8px 12px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--ink);min-width:140px}
+h1{font-size:clamp(24px,4vw,30px);font-weight:700;line-height:1.15}
+h2{font-size:16px;font-weight:650;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-size:13px}
+.lead{color:var(--muted);margin:6px 0 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);min-width:0}
+.layout{display:grid;gap:18px;margin-top:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}
+.layout>.full{grid-column:1/-1}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+label{display:block;font-weight:600;font-size:12.5px;margin-bottom:4px;color:var(--muted)}
+input[type=text],input[type=number],select{font:inherit;font-size:14px;padding:7px 11px;border:1px solid var(--border);border-radius:11px;background:var(--panel);color:var(--ink);width:100%;min-width:0}
 input:focus,select:focus{outline:3px solid color-mix(in oklab,var(--primary) 40%,transparent);outline-offset:0;border-color:var(--primary)}
-.chk{display:flex;align-items:center;gap:8px;font-weight:400;font-size:14px;padding-bottom:9px}
-.chk input{accent-color:var(--primary);width:17px;height:17px}
-button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;background:var(--primary);color:#fff}
+.chk{display:flex;align-items:center;gap:7px;font-weight:400;font-size:13.5px;color:var(--ink);margin:0}
+.chk input{accent-color:var(--primary);width:16px;height:16px;margin:0}
+button{font:inherit;font-weight:600;font-size:14px;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;background:var(--primary);color:#fff}
 button:hover:not(:disabled){background:var(--primary-strong)}
-button.sec{background:transparent;color:var(--primary);border:1.5px solid color-mix(in oklab,var(--primary) 55%,transparent);padding:8.5px 18.5px}
+button.sec{background:transparent;color:var(--primary);border:1.5px solid color-mix(in oklab,var(--primary) 55%,transparent);padding:7.5px 16.5px}
 button.sec:hover:not(:disabled){background:var(--tint)}
+button.ghost{background:transparent;color:var(--muted);padding:5px 8px;border-radius:9px;font-size:13px}
+button.ghost:hover:not(:disabled){background:var(--tint);color:var(--ink)}
 button:disabled{opacity:.4;cursor:not-allowed}
-.tabs{display:inline-flex;gap:4px;margin-bottom:16px;background:var(--bg);padding:4px;border-radius:999px}
-.tab{background:transparent;color:var(--ink);padding:7px 16px}
-.tab:hover:not(:disabled){background:var(--tint)}
-.tab.on,.tab.on:hover:not(:disabled){background:var(--primary);color:#fff}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hint{color:var(--muted);font-size:13px;margin:8px 0 0}
-.note{background:var(--bg);border-radius:12px;padding:10px 14px;font-size:13px;margin-top:12px}
 code{font-size:12.5px;background:var(--tint);padding:1px 6px;border-radius:6px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{background:var(--panel);color:var(--muted);text-align:left;padding:9px 12px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;border-bottom:1px solid var(--border)}
-td{padding:7px 12px;border-bottom:1px solid var(--border);word-break:break-all}
+
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:22px 16px;margin-top:14px;border:1.5px dashed color-mix(in oklab,var(--primary) 40%,var(--border));border-radius:14px;background:var(--tint);color:var(--muted);font-size:13.5px;transition:background .15s}
+.drop.over{background:color-mix(in oklab,var(--primary) 20%,transparent)}
+.drop b{color:var(--ink)}
+.src{margin-top:12px;font-size:13.5px}
+.src b{color:var(--primary)}
+
+.rules{display:flex;flex-direction:column;gap:10px}
+.rule{border:1px solid var(--border);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.rule.off{opacity:.5}
+.rule-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rule-head .idx{font-size:12px;font-weight:700;color:var(--primary);background:var(--tint);border-radius:999px;padding:1px 8px}
+.rule-head strong{font-size:14px;flex:1}
+.grid{display:grid;gap:10px 12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-items:end}
+.grid .wide{grid-column:1/-1}
+.add{display:flex;gap:8px;margin-top:12px}
+.add select{flex:1}
+
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;align-items:center}
+.pill{background:var(--bg);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--muted)}
+.pill b{color:var(--ink);font-size:14px;margin-right:4px}
+.pill.err b{color:var(--danger)}
+.stats .chk{margin-left:auto}
+.scroll{max-height:520px;overflow:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:var(--panel);color:var(--muted);text-align:left;padding:8px 12px;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;border-bottom:1px solid var(--border);z-index:1}
+td{padding:6px 12px;border-bottom:1px solid var(--border);word-break:break-all;vertical-align:top}
 tr:nth-child(even) td{background:var(--zebra)}
-.scroll{max-height:460px;overflow:auto;border-radius:12px;border:1px solid var(--border)}
+td.st{white-space:nowrap;word-break:normal;font-size:12.5px}
 .new{font-weight:600;color:var(--primary)}
 .same{color:var(--muted)}
 .bad{color:var(--danger);font-weight:600}
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-.pill{background:var(--bg);border-radius:999px;padding:4px 14px;font-size:13px;color:var(--muted)}
-.pill b{color:var(--ink);font-size:15px;margin-right:5px}
-#log{font-size:13px;white-space:pre-wrap;max-height:200px;overflow:auto;margin-top:12px}
-.hidden{display:none}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.done{color:var(--ok);font-weight:600}
+.apply{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.apply p{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+#log{font-size:12.5px;white-space:pre-wrap;max-height:180px;overflow:auto;margin-top:10px;color:var(--muted)}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:999px;font-size:14px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
+<header class="topbar">
+  <a class="home-link" href="../../" title="Retour au menu principal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Menu principal</span></a>
+  <span class="app-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1"/><path d="M3 7v10a2 2 0 0 0 2 2h6"/><path d="M15 21l1-3.5 5-5a1.4 1.4 0 0 1 2 2l-5 5z"/></svg></span>
+  <span class="app-name">Renommer en masse</span>
+  <span class="private">🔒 Privé · 100 % local</span>
+</header>
+
 <div class="wrap">
-  <a class="back" href="../../">← Boîte à outils</a><br>
-  <span class="accent">100 % local</span>
   <h1>Renommer des fichiers en masse</h1>
-  <p class="hint">Traitement 100 % local : aucun fichier n'est envoyé sur Internet. L'extension est toujours conservée.</p>
+  <p class="lead">Combinez des règles, vérifiez l’aperçu, puis renommez directement dans le dossier ou téléchargez les fichiers renommés. L’extension est toujours conservée.</p>
 
-  <div class="card">
-    <h2>1. Choisir les fichiers</h2>
-    <div class="actions" style="margin-top:0">
-      <button id="btnDir">Choisir un dossier…</button>
-      <button id="btnFiles" class="sec">Choisir des fichiers…</button>
-      <input type="file" id="fileInput" multiple class="hidden">
-    </div>
-    <p class="hint" id="srcInfo">Aucun fichier chargé.</p>
-    <div class="note" id="noteMode">
-      <b>Dossier</b> (Chrome / Edge) : le renommage est appliqué directement dans le dossier, après autorisation.<br>
-      <b>Fichiers</b> (tous navigateurs) : aperçu + export d'un script <code>.bat</code> à lancer dans le dossier des fichiers.
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>2. Règle de renommage</h2>
-    <div class="tabs">
-      <button class="tab on" data-mode="sep">Par séparateur</button>
-      <button class="tab" data-mode="len">Par longueur fixe</button>
-    </div>
-
-    <div id="paneSep">
-      <div class="row">
-        <div><label for="sep">Séparateur</label><input type="text" id="sep" value="_" style="width:110px"></div>
-        <div><label for="occ">Occurrence</label>
-          <select id="occ"><option value="first">La première</option><option value="last">La dernière</option><option value="nth">La n-ième</option></select></div>
-        <div id="nthBox" class="hidden"><label for="nth">n =</label><input type="number" id="nth" value="2" min="1" style="width:80px"></div>
-        <div><label for="actSep">Action</label>
-          <select id="actSep"><option value="delBefore">Supprimer tout ce qui précède</option><option value="delAfter">Supprimer tout ce qui suit</option></select></div>
-        <label class="chk"><input type="checkbox" id="withSep" checked> Supprimer aussi le séparateur</label>
+  <div class="layout">
+    <section class="card">
+      <h2><span class="num">1</span> Fichiers</h2>
+      <div class="actions">
+        <button id="btnDir">Ouvrir un dossier…</button>
+        <button id="btnFiles" class="sec">Choisir des fichiers…</button>
+        <input type="file" id="fileInput" multiple class="hidden">
       </div>
-      <p class="hint">Ex. <code>485478_0001.pdf</code> → <code>0001.pdf</code> (séparateur supprimé) ou <code>_0001.pdf</code> (séparateur conservé).</p>
-    </div>
+      <div class="drop" id="drop"><b>…ou glissez-déposez des fichiers ici</b><span>Un dossier déposé est ouvert directement (Chrome / Edge).</span></div>
+      <p class="src" id="srcInfo">Aucun fichier chargé.</p>
+      <p class="hint"><b>Dossier</b> (Chrome / Edge) : renommage sur place, annulable. <b>Fichiers</b> (tous navigateurs) : téléchargement d’un ZIP des fichiers renommés ou d’un script <code>.bat</code>.</p>
 
-    <div id="paneLen" class="hidden">
-      <div class="row">
-        <div><label for="actLen">Action</label>
-          <select id="actLen">
-            <option value="delFirst">Supprimer les N premiers caractères</option>
-            <option value="delLast">Supprimer les N derniers caractères</option>
-            <option value="keepFirst">Garder les N premiers caractères</option>
-            <option value="keepLast">Garder les N derniers caractères</option>
-          </select></div>
-        <div><label for="len">N =</label><input type="number" id="len" value="7" min="0" style="width:90px"></div>
+      <h2 style="margin-top:22px"><span class="num">2</span> Règles <span class="hint" style="margin:0;font-weight:400">appliquées dans l’ordre</span></h2>
+      <div class="rules" id="rules"></div>
+      <div class="add">
+        <select id="addType" aria-label="Type de règle à ajouter"></select>
+        <button id="btnAdd" class="sec">+ Ajouter</button>
       </div>
-      <p class="hint">Ex. N = 7, « Supprimer les N premiers » : <code>485478_0001.pdf</code> → <code>0001.pdf</code>.</p>
-    </div>
-  </div>
+      <div class="actions" style="margin-top:12px">
+        <button class="ghost" id="btnSave">💾 Mémoriser ces règles</button>
+        <button class="ghost" id="btnReset">↺ Réinitialiser</button>
+      </div>
+    </section>
 
-  <div class="card">
-    <h2>3. Aperçu et application</h2>
-    <div class="stats" id="stats"></div>
-    <div class="scroll"><table>
-      <thead><tr><th style="width:42%">Nom actuel</th><th style="width:42%">Nouveau nom</th><th>Statut</th></tr></thead>
-      <tbody id="tbody"><tr><td colspan="3" class="same">Chargez des fichiers pour voir l'aperçu.</td></tr></tbody>
-    </table></div>
-    <div class="actions">
-      <button id="btnApply" disabled>Renommer dans le dossier</button>
-      <button id="btnBat" class="sec" disabled>Exporter un script .bat</button>
-      <button id="btnCsv" class="sec" disabled>Exporter la correspondance (CSV)</button>
-    </div>
-    <div id="log"></div>
+    <section class="card">
+      <h2><span class="num">3</span> Aperçu et application</h2>
+      <div class="stats" id="stats"></div>
+      <div class="scroll"><table>
+        <thead><tr><th style="width:42%">Nom actuel</th><th style="width:42%">Nouveau nom</th><th>Statut</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+
+      <div class="apply">
+        <div id="applyDir" class="hidden">
+          <p>Le renommage est appliqué dans le dossier ouvert. Vous pourrez l’annuler tant que cette page reste ouverte.</p>
+          <div class="actions">
+            <button id="btnApply" disabled>Renommer dans le dossier</button>
+            <button id="btnUndo" class="sec hidden">↶ Annuler le dernier renommage</button>
+          </div>
+        </div>
+        <div id="applyFiles">
+          <p>Les fichiers d’origine ne sont pas modifiés : récupérez une copie renommée, ou un script à lancer dans leur dossier.</p>
+          <div class="actions">
+            <button id="btnZip" disabled>⬇ Télécharger en ZIP</button>
+            <button id="btnBat" class="sec" disabled>Script .bat</button>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:10px">
+          <button id="btnCsv" class="ghost" disabled>Exporter la correspondance (CSV)</button>
+        </div>
+        <div id="log"></div>
+      </div>
+    </section>
   </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="fflate.js"></script>
 <script>
 (() => {
-  const $ = id => document.getElementById(id);
-  let mode = 'sep';
-  let dirHandle = null;           // mode dossier
-  let items = [];                 // {name, handle?}
-  let rows = [];                  // résultat calculé
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+  };
+  let toastTimer;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200); }
 
-  const FORBIDDEN = /[\\\/:*?"<>|\u0000-\u001f]/;
+  // ---------------------------------------------------------------- règles
+  // Chaque type : libellé, valeurs par défaut, champs du formulaire, transformation du nom (sans extension).
+  const sel = (o) => ({ type: 'select', ...o });
+  const RULES = {
+    sep: {
+      label: 'Couper au séparateur',
+      def: { sep: '_', occ: 'first', n: 2, action: 'delBefore', withSep: true },
+      fields: [
+        { k: 'sep', label: 'Séparateur', type: 'text' },
+        sel({ k: 'occ', label: 'Occurrence', options: [['first', 'La première'], ['last', 'La dernière'], ['nth', 'La n-ième']] }),
+        { k: 'n', label: 'n =', type: 'number', min: 1, show: (r) => r.occ === 'nth' },
+        sel({ k: 'action', label: 'Action', options: [['delBefore', 'Supprimer ce qui précède'], ['delAfter', 'Supprimer ce qui suit']] }),
+        { k: 'withSep', label: 'Supprimer aussi le séparateur', type: 'check' },
+      ],
+      apply(base, r) {
+        if (!r.sep) return { res: base };
+        let idx = -1;
+        if (r.occ === 'first') idx = base.indexOf(r.sep);
+        else if (r.occ === 'last') idx = base.lastIndexOf(r.sep);
+        else { for (let k = 0, p = -1; k < Math.max(1, r.n | 0); k++) { p = base.indexOf(r.sep, p + 1); idx = p; if (p === -1) break; } }
+        if (idx === -1) return { res: base, miss: true };
+        if (r.action === 'delBefore') return { res: base.slice(idx + (r.withSep ? r.sep.length : 0)) };
+        return { res: base.slice(0, idx + (r.withSep ? 0 : r.sep.length)) };
+      },
+    },
+    len: {
+      label: 'Longueur fixe',
+      def: { action: 'delFirst', n: 7 },
+      fields: [
+        sel({ k: 'action', label: 'Action', options: [['delFirst', 'Supprimer les N premiers'], ['delLast', 'Supprimer les N derniers'], ['keepFirst', 'Garder les N premiers'], ['keepLast', 'Garder les N derniers']] }),
+        { k: 'n', label: 'N =', type: 'number', min: 0 },
+      ],
+      apply(base, r) {
+        const n = Math.max(0, r.n | 0);
+        switch (r.action) {
+          case 'delFirst': return { res: base.slice(n) };
+          case 'delLast': return { res: base.slice(0, Math.max(0, base.length - n)) };
+          case 'keepFirst': return { res: base.slice(0, n) };
+          default: return { res: n ? base.slice(-n) : '' };
+        }
+      },
+    },
+    replace: {
+      label: 'Rechercher / remplacer',
+      def: { find: '', repl: '', regex: false, caseSens: false },
+      fields: [
+        { k: 'find', label: 'Rechercher', type: 'text' },
+        { k: 'repl', label: 'Remplacer par', type: 'text' },
+        { k: 'caseSens', label: 'Respecter la casse', type: 'check' },
+        { k: 'regex', label: 'Expression régulière ($1, $2… dans le remplacement)', type: 'check', wide: true },
+      ],
+      apply(base, r) {
+        if (!r.find) return { res: base };
+        let re;
+        try { re = new RegExp(r.regex ? r.find : r.find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), r.caseSens ? 'g' : 'gi'); }
+        catch { return { res: base, err: 'Expression invalide' }; }
+        return { res: base.replace(re, r.regex ? r.repl : r.repl.replace(/\$/g, '$$$$')) };
+      },
+    },
+    affix: {
+      label: 'Ajouter un préfixe / suffixe',
+      def: { prefix: '', suffix: '' },
+      fields: [
+        { k: 'prefix', label: 'Préfixe', type: 'text' },
+        { k: 'suffix', label: 'Suffixe (avant l’extension)', type: 'text' },
+      ],
+      apply(base, r) { return { res: r.prefix + base + r.suffix }; },
+    },
+    number: {
+      label: 'Numéroter',
+      def: { start: 1, step: 1, digits: 3, pos: 'prefix', sep: '_' },
+      fields: [
+        { k: 'start', label: 'Départ', type: 'number' },
+        { k: 'step', label: 'Pas', type: 'number' },
+        { k: 'digits', label: 'Chiffres (001…)', type: 'number', min: 1 },
+        sel({ k: 'pos', label: 'Position', options: [['prefix', 'Avant le nom'], ['suffix', 'Après le nom'], ['only', 'Remplace le nom']] }),
+        { k: 'sep', label: 'Séparateur', type: 'text', show: (r) => r.pos !== 'only' },
+      ],
+      apply(base, r, i) {
+        const v = (r.start | 0) + i * (r.step | 0);
+        const num = (v < 0 ? '-' : '') + String(Math.abs(v)).padStart(Math.max(1, r.digits | 0), '0');
+        if (r.pos === 'only') return { res: num };
+        return { res: r.pos === 'prefix' ? num + r.sep + base : base + r.sep + num };
+      },
+    },
+    case: {
+      label: 'Majuscules / minuscules',
+      def: { mode: 'upper' },
+      fields: [sel({ k: 'mode', label: 'Casse', options: [['upper', 'MAJUSCULES'], ['lower', 'minuscules'], ['title', 'Première Lettre En Majuscule'], ['sentence', 'Première lettre seulement']] })],
+      apply(base, r) {
+        const low = base.toLocaleLowerCase('fr');
+        switch (r.mode) {
+          case 'upper': return { res: base.toLocaleUpperCase('fr') };
+          case 'lower': return { res: low };
+          case 'title': return { res: low.replace(/(^|[\s_\-.(])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase('fr')) };
+          default: return { res: low.charAt(0).toLocaleUpperCase('fr') + low.slice(1) };
+        }
+      },
+    },
+    clean: {
+      label: 'Nettoyer',
+      def: { trim: true, spaces: 'keep', accents: false, special: false },
+      fields: [
+        { k: 'trim', label: 'Espaces en trop (début, fin, doubles)', type: 'check', wide: true },
+        sel({ k: 'spaces', label: 'Espaces', options: [['keep', 'Conserver'], ['_', 'Remplacer par _'], ['-', 'Remplacer par -'], ['', 'Supprimer']] }),
+        { k: 'accents', label: 'Retirer les accents (é → e)', type: 'check' },
+        { k: 'special', label: 'Retirer les caractères spéciaux', type: 'check' },
+      ],
+      apply(base, r) {
+        let s = base;
+        if (r.accents) s = s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/æ/g, 'ae').replace(/Æ/g, 'AE');
+        if (r.special) s = s.replace(/[^\p{L}\p{N}\s_\-.()]/gu, '');
+        if (r.trim) s = s.replace(/\s+/g, ' ').trim();
+        if (r.spaces !== 'keep') s = s.replace(/\s/g, r.spaces);
+        return { res: s };
+      },
+    },
+  };
 
-  function splitName(name){
-    const i = name.lastIndexOf('.');
-    return i > 0 ? {base:name.slice(0,i), ext:name.slice(i)} : {base:name, ext:''};
-  }
-  function findIdx(base, sep, occ, n){
-    if(!sep) return -1;
-    if(occ === 'first') return base.indexOf(sep);
-    if(occ === 'last') return base.lastIndexOf(sep);
-    let pos = -1;
-    for(let k=0;k<n;k++){ pos = base.indexOf(sep, pos+1); if(pos === -1) return -1; }
-    return pos;
-  }
-  function transform(base){
-    if(mode === 'sep'){
-      const sep = $('sep').value, occ = $('occ').value, n = Math.max(1, parseInt($('nth').value)||1);
-      const idx = findIdx(base, sep, occ, n);
-      if(idx === -1) return {res:base, miss:true};
-      const withSep = $('withSep').checked;
-      if($('actSep').value === 'delBefore') return {res: base.slice(idx + (withSep ? sep.length : 0))};
-      return {res: base.slice(0, idx + (withSep ? 0 : sep.length))};
-    }
-    const n = Math.max(0, parseInt($('len').value)||0);
-    switch($('actLen').value){
-      case 'delFirst': return {res: base.slice(n)};
-      case 'delLast':  return {res: n ? base.slice(0, Math.max(0, base.length - n)) : base};
-      case 'keepFirst':return {res: base.slice(0, n)};
-      case 'keepLast': return {res: n ? base.slice(-n) : ''};
-    }
-  }
+  const DEFAULT_RULES = [{ type: 'sep', on: true, ...RULES.sep.def }];
+  let rules = store.get('renommer.rules', null);
+  if (!Array.isArray(rules) || !rules.every((r) => RULES[r && r.type])) rules = structuredClone(DEFAULT_RULES);
 
-  function compute(){
-    rows = items.map(it => {
-      const {base, ext} = splitName(it.name);
-      const t = transform(base);
-      const newName = t.res + ext;
+  function renderRules() {
+    $('rules').innerHTML = rules.map((r, i) => {
+      const T = RULES[r.type];
+      const fields = T.fields.filter((f) => !f.show || f.show(r)).map((f) => {
+        const id = `r${i}_${f.k}`;
+        if (f.type === 'check') return `<label class="chk ${f.wide ? 'wide' : ''}"><input type="checkbox" id="${id}" data-i="${i}" data-k="${f.k}" ${r[f.k] ? 'checked' : ''}> ${esc(f.label)}</label>`;
+        if (f.type === 'select') return `<div class="${f.wide ? 'wide' : ''}"><label for="${id}">${esc(f.label)}</label><select id="${id}" data-i="${i}" data-k="${f.k}">${f.options.map(([v, l]) => `<option value="${esc(v)}" ${r[f.k] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
+        return `<div class="${f.wide ? 'wide' : ''}"><label for="${id}">${esc(f.label)}</label><input id="${id}" data-i="${i}" data-k="${f.k}" type="${f.type}" ${f.min != null ? `min="${f.min}"` : ''} value="${esc(r[f.k])}" spellcheck="false" autocomplete="off"></div>`;
+      }).join('');
+      return `<div class="rule ${r.on ? '' : 'off'}">
+        <div class="rule-head"><span class="idx">${i + 1}</span><strong>${esc(T.label)}</strong>
+          <label class="chk" title="Activer / désactiver"><input type="checkbox" data-i="${i}" data-k="on" ${r.on ? 'checked' : ''}></label>
+          <button class="ghost" data-act="up" data-i="${i}" ${i === 0 ? 'disabled' : ''} title="Monter" aria-label="Monter">↑</button>
+          <button class="ghost" data-act="down" data-i="${i}" ${i === rules.length - 1 ? 'disabled' : ''} title="Descendre" aria-label="Descendre">↓</button>
+          <button class="ghost" data-act="del" data-i="${i}" title="Supprimer la règle" aria-label="Supprimer la règle">✕</button>
+        </div>
+        <div class="grid">${fields}</div></div>`;
+    }).join('') || '<p class="hint" style="margin:0">Aucune règle : ajoutez-en une ci-dessous.</p>';
+  }
+  $('addType').innerHTML = Object.entries(RULES).map(([k, T]) => `<option value="${k}">${esc(T.label)}</option>`).join('');
+  $('addType').value = 'replace';
+
+  $('rules').addEventListener('input', onRuleInput);
+  $('rules').addEventListener('change', onRuleInput);
+  function onRuleInput(e) {
+    const el = e.target; const i = +el.dataset.i; const k = el.dataset.k;
+    if (!k || !rules[i]) return;
+    const prevShow = RULES[rules[i].type].fields.map((f) => !f.show || f.show(rules[i])).join();
+    rules[i][k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? 0 : +el.value) : el.value;
+    const nextShow = RULES[rules[i].type].fields.map((f) => !f.show || f.show(rules[i])).join();
+    // On ne redessine que si la structure change (sinon le champ en cours de saisie perdrait le focus)
+    if (k === 'on' || prevShow !== nextShow) renderRules();
+    compute();
+  }
+  $('rules').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-act]'); if (!b) return;
+    const i = +b.dataset.i;
+    if (b.dataset.act === 'del') rules.splice(i, 1);
+    else { const j = b.dataset.act === 'up' ? i - 1 : i + 1; [rules[i], rules[j]] = [rules[j], rules[i]]; }
+    renderRules(); compute();
+  });
+  $('btnAdd').onclick = () => { const t = $('addType').value; rules.push({ type: t, on: true, ...structuredClone(RULES[t].def) }); renderRules(); compute(); };
+  $('btnSave').onclick = () => toast(store.set('renommer.rules', rules) ? 'Règles mémorisées dans ce navigateur.' : 'Mémorisation impossible dans ce navigateur.');
+  $('btnReset').onclick = () => { rules = structuredClone(DEFAULT_RULES); store.set('renommer.rules', null); renderRules(); compute(); };
+
+  // ---------------------------------------------------------------- calcul
+  const FORBIDDEN = /[\\/:*?"<>|\u0000-\u001f]/;
+  const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
+  let dirHandle = null;   // mode dossier
+  let items = [];         // { name, handle?, file? }
+  let rows = [];
+  let lastUndo = null;    // [{ from, to }]
+
+  function splitName(name) { const i = name.lastIndexOf('.'); return i > 0 ? { base: name.slice(0, i), ext: name.slice(i) } : { base: name, ext: '' }; }
+  const byName = (a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true });
+
+  function compute() {
+    rows = items.map((it, idx) => {
+      const { base, ext } = splitName(it.name);
+      let cur = base, miss = false, err = '';
+      for (const r of rules) {
+        if (!r.on) continue;
+        const out = RULES[r.type].apply(cur, r, idx);
+        if (out.miss) miss = true;
+        if (out.err) err = out.err;
+        cur = out.res;
+      }
+      const neu = cur + ext;
       let status = 'ok';
-      if(t.miss) status = 'miss';
-      else if(newName === it.name) status = 'same';
-      else if(!t.res.trim()) status = 'empty';
-      else if(FORBIDDEN.test(newName) || /[. ]$/.test(t.res)) status = 'invalid';
-      return {old: it.name, neu: newName, status, item: it};
+      if (err) status = 'invalid';
+      else if (neu === it.name) status = miss ? 'miss' : 'same';
+      else if (!cur.trim()) status = 'empty';
+      else if (FORBIDDEN.test(neu) || /[. ]$/.test(cur) || RESERVED.test(cur)) status = 'invalid';
+      return { old: it.name, neu, status, item: it };
     });
-    // collisions (insensible à la casse, comme Windows)
+    // Doublons : noms finaux identiques (insensible à la casse, comme Windows)
     const count = {};
-    rows.forEach(r => { const f = (r.status==='ok' ? r.neu : r.old).toLowerCase(); count[f] = (count[f]||0)+1; });
-    rows.forEach(r => { if(r.status==='ok' && count[r.neu.toLowerCase()]>1) r.status = 'dup'; });
+    rows.forEach((r) => { const f = (r.status === 'ok' ? r.neu : r.old).toLowerCase(); count[f] = (count[f] || 0) + 1; });
+    rows.forEach((r) => { if (r.status === 'ok' && count[r.neu.toLowerCase()] > 1) r.status = 'dup'; });
     render();
   }
 
-  const LABEL = {ok:'À renommer', same:'Inchangé', miss:'Séparateur absent', empty:'Nom vide', invalid:'Nom invalide', dup:'Doublon / existe déjà'};
-  const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-
-  function render(){
+  const LABEL = { ok: 'À renommer', same: 'Inchangé', miss: 'Motif absent', empty: 'Nom vide', invalid: 'Nom invalide', dup: 'Doublon', done: 'Renommé' };
+  const MAX_ROWS = 2000;
+  function render() {
     const tb = $('tbody');
-    if(!rows.length){ tb.innerHTML = '<tr><td colspan="3" class="same">Chargez des fichiers pour voir l\'aperçu.</td></tr>'; $('stats').innerHTML=''; setBtns(); return; }
-    tb.innerHTML = rows.map(r => {
-      const cls = r.status==='ok' ? 'new' : (r.status==='same'||r.status==='miss') ? 'same' : 'bad';
-      return `<tr><td>${esc(r.old)}</td><td class="${cls}">${r.status==='ok'||r.status==='dup'||r.status==='invalid'||r.status==='empty' ? esc(r.neu) : '—'}</td><td class="${r.status==='ok'?'':cls}">${LABEL[r.status]}</td></tr>`;
-    }).join('');
-    const c = s => rows.filter(r => r.status===s).length;
-    const err = c('empty')+c('invalid')+c('dup');
-    $('stats').innerHTML =
-      `<span class="pill"><b>${rows.length}</b>fichiers</span><span class="pill"><b>${c('ok')}</b>à renommer</span>` +
-      `<span class="pill"><b>${c('same')+c('miss')}</b>inchangés</span><span class="pill"><b>${err}</b>en erreur</span>`;
-    setBtns();
-  }
-  function setBtns(){
-    const ok = rows.filter(r => r.status==='ok').length;
-    $('btnApply').disabled = !(dirHandle && ok);
+    const onlyChanged = $('onlyChanged') && $('onlyChanged').checked;
+    if (!rows.length) {
+      tb.innerHTML = '<tr><td colspan="3" class="same">Chargez des fichiers pour voir l’aperçu.</td></tr>';
+      $('stats').innerHTML = '';
+    } else {
+      const shown = onlyChanged ? rows.filter((r) => r.status !== 'same' && r.status !== 'miss') : rows;
+      tb.innerHTML = shown.slice(0, MAX_ROWS).map((r) => {
+        const cls = r.status === 'ok' ? 'new' : (r.status === 'same' || r.status === 'miss') ? 'same' : 'bad';
+        const showNew = !(r.status === 'same' || r.status === 'miss');
+        return `<tr><td>${esc(r.old)}</td><td class="${cls}">${showNew ? esc(r.neu) : '—'}</td><td class="st ${r.status === 'ok' ? '' : cls}">${LABEL[r.status]}</td></tr>`;
+      }).join('') + (shown.length > MAX_ROWS ? `<tr><td colspan="3" class="same">… et ${shown.length - MAX_ROWS} autres lignes</td></tr>` : '');
+      const c = (s) => rows.filter((r) => r.status === s).length;
+      const err = c('empty') + c('invalid') + c('dup');
+      $('stats').innerHTML =
+        `<span class="pill"><b>${rows.length}</b>fichiers</span><span class="pill"><b>${c('ok')}</b>à renommer</span>` +
+        `<span class="pill"><b>${c('same') + c('miss')}</b>inchangés</span><span class="pill ${err ? 'err' : ''}"><b>${err}</b>en erreur</span>` +
+        `<label class="chk"><input type="checkbox" id="onlyChanged" ${onlyChanged ? 'checked' : ''}> Masquer les inchangés</label>`;
+      $('onlyChanged').onchange = render;
+    }
+    const ok = rows.filter((r) => r.status === 'ok').length;
+    $('applyDir').classList.toggle('hidden', !dirHandle);
+    $('applyFiles').classList.toggle('hidden', !!dirHandle);
+    $('btnApply').disabled = !ok;
+    $('btnZip').disabled = !ok;
     $('btnBat').disabled = !ok;
     $('btnCsv').disabled = !rows.length;
+    $('btnUndo').classList.toggle('hidden', !(dirHandle && lastUndo && lastUndo.length));
   }
 
-  // ---------- chargement ----------
-  $('btnDir').onclick = async () => {
-    if(!window.showDirectoryPicker){ alert("Ce navigateur ne permet pas de renommer directement dans un dossier. Utilisez Chrome ou Edge, ou « Choisir des fichiers » pour exporter un script .bat."); return; }
-    try{
-      dirHandle = await window.showDirectoryPicker({mode:'readwrite'});
-      items = [];
-      for await (const [name, h] of dirHandle.entries()){ if(h.kind==='file') items.push({name, handle:h}); }
-      items.sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));
-      $('srcInfo').textContent = `Dossier « ${dirHandle.name} » : ${items.length} fichier(s) (sous-dossiers ignorés).`;
-      $('log').textContent = '';
-      compute();
-    }catch(e){ if(e.name!=='AbortError') alert('Erreur : '+e.message); }
-  };
-  $('btnFiles').onclick = () => $('fileInput').click();
-  $('fileInput').onchange = e => {
-    dirHandle = null;
-    items = [...e.target.files].map(f => ({name:f.name}));
-    items.sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));
-    $('srcInfo').textContent = `${items.length} fichier(s) sélectionné(s) — mode aperçu / export de script.`;
+  // ---------------------------------------------------------------- chargement
+  async function loadDir(handle) {
+    dirHandle = handle; lastUndo = null; items = [];
+    for await (const [name, h] of dirHandle.entries()) if (h.kind === 'file') items.push({ name, handle: h });
+    items.sort(byName);
+    $('srcInfo').innerHTML = `Dossier <b>${esc(dirHandle.name)}</b> : ${items.length} fichier(s) (sous-dossiers ignorés).`;
     $('log').textContent = '';
     compute();
-  };
-
-  // ---------- paramètres ----------
-  document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
-    mode = b.dataset.mode;
-    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x===b));
-    $('paneSep').classList.toggle('hidden', mode!=='sep');
-    $('paneLen').classList.toggle('hidden', mode!=='len');
-    compute();
-  });
-  $('occ').onchange = () => { $('nthBox').classList.toggle('hidden', $('occ').value!=='nth'); compute(); };
-  ['sep','nth','actSep','withSep','actLen','len'].forEach(id => { $(id).addEventListener('input', compute); $(id).addEventListener('change', compute); });
-
-  // ---------- application directe ----------
-  async function renameOne(r){
-    const h = r.item.handle;
-    if(typeof h.move === 'function'){
-      try{ await h.move(r.neu); return; }catch(e){ /* repli ci-dessous */ }
-    }
-    const file = await h.getFile();
-    const nh = await dirHandle.getFileHandle(r.neu, {create:true});
-    const w = await nh.createWritable();
-    await w.write(file); await w.close();
-    await dirHandle.removeEntry(r.old);
   }
-  $('btnApply').onclick = async () => {
-    const todo = rows.filter(r => r.status==='ok');
-    if(!confirm(`Renommer ${todo.length} fichier(s) dans « ${dirHandle.name} » ?\nL'opération ne peut pas être annulée automatiquement (exportez d'abord la correspondance CSV si besoin).`)) return;
-    $('btnApply').disabled = true;
-    let ok = 0, ko = 0; const log = [];
-    for(const r of todo){
-      try{ await renameOne(r); ok++; log.push(`✔ ${r.old} → ${r.neu}`); }
-      catch(e){ ko++; log.push(`✘ ${r.old} : ${e.message}`); }
-    }
-    $('log').textContent = `${ok} renommé(s), ${ko} erreur(s).\n` + log.join('\n');
-    // recharge la liste
-    items = [];
-    for await (const [name, h] of dirHandle.entries()){ if(h.kind==='file') items.push({name, handle:h}); }
-    items.sort((a,b)=>a.name.localeCompare(b.name,'fr',{numeric:true}));
+  function loadFiles(files) {
+    dirHandle = null; lastUndo = null;
+    items = files.map((f) => ({ name: f.name, file: f })).sort(byName);
+    $('srcInfo').innerHTML = `<b>${items.length}</b> fichier(s) sélectionné(s).`;
+    $('log').textContent = '';
     compute();
+  }
+
+  $('btnDir').onclick = async () => {
+    if (!window.showDirectoryPicker) { toast('Ce navigateur ne sait pas ouvrir un dossier : utilisez Chrome ou Edge, ou « Choisir des fichiers ».'); return; }
+    try { await loadDir(await window.showDirectoryPicker({ mode: 'readwrite' })); }
+    catch (e) { if (e.name !== 'AbortError') toast('Erreur : ' + e.message); }
+  };
+  if (!window.showDirectoryPicker) $('btnDir').title = 'Non disponible dans ce navigateur (utiliser Chrome ou Edge)';
+  $('btnFiles').onclick = () => $('fileInput').click();
+  $('fileInput').onchange = (e) => { loadFiles([...e.target.files]); e.target.value = ''; };
+
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach((ev) => document.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => document.addEventListener(ev, (e) => { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) drop.classList.remove('over'); }));
+  document.addEventListener('drop', async (e) => {
+    const dt = e.dataTransfer; if (!dt) return;
+    // Un dossier déposé : ouverture en lecture-écriture (Chrome / Edge)
+    if (dt.items && dt.items.length === 1 && dt.items[0].getAsFileSystemHandle) {
+      try {
+        const h = await dt.items[0].getAsFileSystemHandle();
+        if (h && h.kind === 'directory') {
+          if ((await h.requestPermission({ mode: 'readwrite' })) === 'granted') return void loadDir(h);
+          return void toast('Accès au dossier refusé.');
+        }
+      } catch { /* repli : fichiers simples */ }
+    }
+    const files = [...(dt.files || [])].filter((f) => f.size > 0 || f.type);
+    if (files.length) loadFiles(files);
+  });
+
+  // ---------------------------------------------------------------- renommage sur place
+  async function exists(name) {
+    try { await dirHandle.getFileHandle(name); return true; } catch { return false; }
+  }
+  async function moveOne(from, to) {
+    const h = await dirHandle.getFileHandle(from);
+    if (typeof h.move === 'function') { try { await h.move(to); return; } catch { /* repli ci-dessous */ } }
+    const file = await h.getFile();
+    const nh = await dirHandle.getFileHandle(to, { create: true });
+    const w = await nh.createWritable(); await w.write(file); await w.close();
+    await dirHandle.removeEntry(from);
+  }
+  /**
+   * Renomme une liste { from, to }. Si une cible porte le nom d'un fichier
+   * de la liste (échange, décalage de numérotation…), passage par un nom
+   * temporaire pour ne jamais écraser un fichier.
+   */
+  async function renameAll(list) {
+    const froms = new Set(list.map((m) => m.from.toLowerCase()));
+    const direct = [], viaTemp = [];
+    for (const m of list) (froms.has(m.to.toLowerCase()) ? viaTemp : direct).push(m);
+    const done = [], log = [];
+    let ko = 0;
+    const tag = '.renommage-' + Date.now().toString(36);
+    for (const m of viaTemp) {
+      try { m.tmp = m.from + tag; await moveOne(m.from, m.tmp); }
+      catch (e) { ko++; m.failed = true; log.push(`✘ ${m.from} : ${e.message}`); }
+    }
+    for (const m of [...direct, ...viaTemp]) {
+      if (m.failed) continue;
+      const src = m.tmp || m.from;
+      try {
+        if (await exists(m.to)) throw new Error('un fichier « ' + m.to + ' » existe déjà');
+        await moveOne(src, m.to); done.push({ from: m.from, to: m.to }); log.push(`✔ ${m.from} → ${m.to}`);
+      } catch (e) {
+        ko++; log.push(`✘ ${m.from} : ${e.message}`);
+        if (m.tmp) { try { await moveOne(m.tmp, m.from); } catch { log.push(`  ⚠ resté sous le nom temporaire « ${m.tmp} »`); } }
+      }
+    }
+    return { done, ko, log };
+  }
+
+  $('btnApply').onclick = async () => {
+    const todo = rows.filter((r) => r.status === 'ok').map((r) => ({ from: r.old, to: r.neu }));
+    if (!confirm(`Renommer ${todo.length} fichier(s) dans « ${dirHandle.name} » ?\nVous pourrez annuler tant que cette page reste ouverte.`)) return;
+    $('btnApply').disabled = true;
+    const { done, ko, log } = await renameAll(todo);
+    lastUndo = done.map((m) => ({ from: m.to, to: m.from }));
+    $('log').textContent = `${done.length} renommé(s), ${ko} erreur(s).\n` + log.join('\n');
+    toast(`${done.length} fichier(s) renommé(s)` + (ko ? `, ${ko} erreur(s)` : ''));
+    const keep = lastUndo;
+    await loadDir(dirHandle); lastUndo = keep; render();
+  };
+  $('btnUndo').onclick = async () => {
+    if (!lastUndo || !confirm(`Rétablir les ${lastUndo.length} nom(s) d’origine ?`)) return;
+    const { done, ko, log } = await renameAll(lastUndo);
+    $('log').textContent = `Annulation : ${done.length} rétabli(s), ${ko} erreur(s).\n` + log.join('\n');
+    toast(`${done.length} nom(s) rétabli(s)`);
+    await loadDir(dirHandle);
   };
 
-  // ---------- exports ----------
-  function download(name, text, type){
-    const blob = new Blob([text], {type});
+  // ---------------------------------------------------------------- exports
+  function download(name, data, type) {
+    const blob = data instanceof Blob ? data : new Blob([data], { type });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name; a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
+  const stamp = () => new Date().toISOString().slice(0, 10);
+
+  $('btnZip').onclick = async () => {
+    const todo = rows.filter((r) => r.status === 'ok' || r.status === 'same' || r.status === 'miss');
+    const total = todo.reduce((s, r) => s + (r.item.file ? r.item.file.size : 0), 0);
+    if (total > 1.5e9) { toast('Plus de 1,5 Go : trop volumineux pour un ZIP dans le navigateur. Utilisez le script .bat ou ouvrez le dossier.'); return; }
+    const btn = $('btnZip'); btn.disabled = true; const label = btn.textContent; btn.textContent = 'Préparation…';
+    try {
+      const entries = {};
+      for (const r of todo) {
+        const name = r.status === 'ok' ? r.neu : r.old;
+        entries[name] = [new Uint8Array(await r.item.file.arrayBuffer()), { level: 0 }]; // sans compression : rapide, les PDF/JPG le sont déjà
+      }
+      const zip = fflate.zipSync(entries);
+      download(`fichiers-renommes-${stamp()}.zip`, new Blob([zip], { type: 'application/zip' }));
+      toast('ZIP prêt : décompressez-le à la place des fichiers d’origine.');
+    } catch (e) { toast('Erreur : ' + e.message); }
+    finally { btn.textContent = label; btn.disabled = false; }
+  };
+
   $('btnBat').onclick = () => {
-    const lines = ['@echo off','chcp 65001 >nul','REM Placez ce script dans le dossier des fichiers puis double-cliquez.'];
-    rows.filter(r=>r.status==='ok').forEach(r => lines.push(`ren "${r.old.replace(/%/g,'%%')}" "${r.neu.replace(/%/g,'%%')}"`));
-    lines.push('echo Termine.','pause');
+    // Sans BOM : cmd.exe le lirait comme une commande. chcp 65001 suffit pour les accents.
+    const todo = rows.filter((r) => r.status === 'ok');
+    const froms = new Set(todo.map((r) => r.old.toLowerCase()));
+    const q = (s) => '"' + s.replace(/%/g, '%%') + '"';
+    const lines = ['@echo off', 'chcp 65001 >nul', 'REM Placez ce script dans le dossier des fichiers puis double-cliquez.', 'cd /d "%~dp0"'];
+    const viaTemp = todo.filter((r) => froms.has(r.neu.toLowerCase()));
+    viaTemp.forEach((r, i) => lines.push(`ren ${q(r.old)} ${q('~ren' + i + '~' + r.old)}`));
+    todo.forEach((r) => {
+      const i = viaTemp.indexOf(r);
+      const src = i >= 0 ? '~ren' + i + '~' + r.old : r.old;
+      // Pas de bloc ( ) : une parenthèse dans un nom (« facture (1).pdf ») casserait le script
+      lines.push(`if exist ${q(r.neu)} echo Existe deja, non renomme : ${q(r.neu)}`, `if not exist ${q(r.neu)} ren ${q(src)} ${q(r.neu)}`);
+    });
+    lines.push('echo Termine.', 'pause');
     download('renommer.bat', lines.join('\r\n') + '\r\n', 'text/plain;charset=utf-8');
   };
+
   $('btnCsv').onclick = () => {
-    const q = s => '"' + s.replace(/"/g,'""') + '"';
-    const csv = ['Nom actuel;Nouveau nom;Statut', ...rows.map(r => [q(r.old), q(r.status==='ok'?r.neu:r.old), q(LABEL[r.status])].join(';'))].join('\r\n');
+    const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+    const csv = ['Nom actuel;Nouveau nom;Statut', ...rows.map((r) => [q(r.old), q(r.status === 'ok' ? r.neu : r.old), q(LABEL[r.status])].join(';'))].join('\r\n');
     download('correspondance-renommage.csv', '﻿' + csv, 'text/csv;charset=utf-8');
   };
 
-  if(!window.showDirectoryPicker) $('btnDir').title = 'Non disponible dans ce navigateur (utiliser Chrome ou Edge)';
+  renderRules();
+  compute();
 })();
 </script>
 </body>
